@@ -70,7 +70,7 @@ const Index = () => {
             <Footer />
           </section>
         </div>
-        <ChatBot />
+        {location.pathname !== "/contact" && <ChatBot />}
       </motion.div>
     </>
   );

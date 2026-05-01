@@ -15,6 +15,11 @@ import ProjectDetail from "./pages/ProjectDetail";
 import AwardDetail from "./pages/AwardDetail";
 import WhatsAppButton from "./components/WhatsAppButton";
 
+const ContactWhatsApp = () => {
+  const { pathname } = useLocation();
+  return pathname === "/contact" ? <WhatsAppButton /> : null;
+};
+
 const queryClient = new QueryClient();
 
 const PageTitle = () => {
@@ -43,7 +48,7 @@ const App = () => (
       <Analytics />
       <BrowserRouter>
         <PageTitle />
-        <WhatsAppButton />
+        <ContactWhatsApp />
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/about" element={<Index />} />
