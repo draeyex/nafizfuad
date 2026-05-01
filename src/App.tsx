@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Analytics } from "@vercel/analytics/react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -17,7 +17,44 @@ import WhatsAppButton from "./components/WhatsAppButton";
 
 const ContactWhatsApp = () => {
   const { pathname } = useLocation();
-  return pathname === "/contact" ? <WhatsAppButton /> : null;
+  const [currentPath, setCurrentPath] = useState(
+    typeof window !== "undefined" ? window.location.pathname : pathname
+  );
+
+  useEffect(() => {
+    setCurrentPath(window.location.pathname);
+  }, [pathname]);
+
+  useEffect(() => {
+    const update = () => setCurrentPath(window.location.pathname);
+
+    // Patch history methods so scroll-driven replaceState/pushState notifies us
+    const origReplace = window.history.replaceState;
+    const origPush = window.history.pushState;
+
+    window.history.replaceState = function (...args) {
+      const ret = origReplace.apply(this, args as any);
+      window.dispatchEvent(new Event("locationchange"));
+      return ret;
+    };
+    window.history.pushState = function (...args) {
+      const ret = origPush.apply(this, args as any);
+      window.dispatchEvent(new Event("locationchange"));
+      return ret;
+    };
+
+    window.addEventListener("popstate", update);
+    window.addEventListener("locationchange", update);
+
+    return () => {
+      window.history.replaceState = origReplace;
+      window.history.pushState = origPush;
+      window.removeEventListener("popstate", update);
+      window.removeEventListener("locationchange", update);
+    };
+  }, []);
+
+  return currentPath === "/contact" ? <WhatsAppButton /> : null;
 };
 
 const queryClient = new QueryClient();

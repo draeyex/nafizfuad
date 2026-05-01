@@ -16,7 +16,21 @@ const SECTION_IDS = ["about", "projects", "awards", "contact", "footer"];
 const Index = () => {
   const [loading, setLoading] = useState(true);
   const location = useLocation();
+  const [livePath, setLivePath] = useState<string>(
+    typeof window !== "undefined" ? window.location.pathname : location.pathname
+  );
   const { containerRef, scrollToIndex } = useSectionSnap(SECTION_IDS, 1300);
+
+  useEffect(() => {
+    setLivePath(window.location.pathname);
+    const update = () => setLivePath(window.location.pathname);
+    window.addEventListener("popstate", update);
+    window.addEventListener("locationchange", update);
+    return () => {
+      window.removeEventListener("popstate", update);
+      window.removeEventListener("locationchange", update);
+    };
+  }, [location.pathname]);
 
   const handleLoadingComplete = useCallback(() => {
     setLoading(false);
@@ -125,7 +139,7 @@ const Index = () => {
             <Footer />
           </section>
         </div>
-        {location.pathname !== "/contact" && <ChatBot />}
+        {livePath !== "/contact" && <ChatBot />}
       </motion.div>
     </>
   );
