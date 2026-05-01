@@ -37,6 +37,61 @@ const Index = () => {
     }
   }, [location.pathname, loading, scrollToIndex]);
 
+  // Update URL automatically as user scrolls between sections
+  useEffect(() => {
+    if (loading) return;
+    const sectionToPath: Record<string, string> = {
+      about: "/about",
+      projects: "/projects",
+      awards: "/awards",
+      contact: "/contact",
+    };
+    const sectionIds = Object.keys(sectionToPath);
+    const container = containerRef.current;
+
+    let ticking = false;
+    const updateUrl = () => {
+      ticking = false;
+      const viewportRef = container ?? document.documentElement;
+      const viewportHeight = container ? container.clientHeight : window.innerHeight;
+      const probe = viewportHeight * 0.4; // detection line at 40% from top
+
+      let activeId: string | null = null;
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        const containerRect = container ? container.getBoundingClientRect() : { top: 0 };
+        const top = rect.top - containerRect.top;
+        const bottom = top + rect.height;
+        if (top <= probe && bottom > probe) {
+          activeId = id;
+          break;
+        }
+      }
+
+      if (activeId) {
+        const newPath = sectionToPath[activeId];
+        const current = window.location.pathname;
+        if (current !== newPath && (current === "/" || current in {"/about":1,"/projects":1,"/awards":1,"/contact":1})) {
+          window.history.replaceState(null, "", newPath);
+        }
+      }
+    };
+
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(updateUrl);
+      }
+    };
+
+    const target: EventTarget = container ?? window;
+    target.addEventListener("scroll", onScroll, { passive: true });
+    updateUrl();
+    return () => target.removeEventListener("scroll", onScroll);
+  }, [loading, containerRef]);
+
   return (
     <>
       <AnimatePresence>
