@@ -4,6 +4,7 @@ import { toast } from "@/hooks/use-toast";
 import { Trash2, Copy, ArrowLeft, RefreshCw, LogOut, Plus, Edit2, X, Upload, Shield, ShieldCheck, Settings, Users, Eye, EyeOff, ChevronDown, ChevronUp } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import DeleteConfirmDialog from "@/components/DeleteConfirmDialog";
+import AdminChatBot from "@/components/AdminChatBot";
 import { projects as hardcodedProjects } from "@/data/projects";
 import { awards as hardcodedAwards } from "@/data/awards";
 import { photos as hardcodedPhotos } from "@/data/photos";
@@ -1032,6 +1033,7 @@ const Admin = () => {
         onConfirm={deleteDialog.onConfirm}
         itemName={deleteDialog.name}
       />
+      <AdminChatBot />
     </div>
   );
 };
