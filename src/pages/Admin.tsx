@@ -5,6 +5,7 @@ import { Trash2, Copy, ArrowLeft, RefreshCw, LogOut, Plus, Edit2, X, Upload, Shi
 import { Link, useNavigate } from "react-router-dom";
 import DeleteConfirmDialog from "@/components/DeleteConfirmDialog";
 import AdminChatBot from "@/components/AdminChatBot";
+import AboutAdmin from "@/components/admin/AboutAdmin";
 import { projects as hardcodedProjects } from "@/data/projects";
 import { awards as hardcodedAwards } from "@/data/awards";
 import { photos as hardcodedPhotos } from "@/data/photos";
@@ -49,7 +50,7 @@ function toSlug(title: string): string {
   return title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 }
 
-type TabType = "messages" | "projects" | "awards" | "photography" | "users" | "settings";
+type TabType = "messages" | "projects" | "awards" | "photography" | "about" | "users" | "settings";
 
 const Admin = () => {
   const [messages, setMessages] = useState<ContactMessage[]>([]);
@@ -510,6 +511,7 @@ const Admin = () => {
     { key: "projects", label: "Projects", count: projects.length },
     { key: "awards", label: "Awards", count: awards.length },
     { key: "photography", label: "Photography", count: photos.length },
+    { key: "about", label: "About" },
     { key: "users", label: "Users", icon: <Users size={14} /> },
     { key: "settings", label: "Settings", icon: <Settings size={14} /> },
   ];
