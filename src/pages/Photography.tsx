@@ -40,7 +40,7 @@ const Photography = () => {
       <div className="pt-16">
         <section className="py-24 lg:py-32 bg-secondary/40">
           <div className="container mx-auto px-6 lg:px-12">
-            <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.6 }} className="text-center mb-16">
+            <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.6 }} className="mb-16">
               <p className="text-sm tracking-[0.2em] uppercase text-accent mb-4">Gallery</p>
               <h1 className="text-3xl md:text-5xl font-display font-light">Photography</h1>
             </motion.div>
