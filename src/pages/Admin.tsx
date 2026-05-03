@@ -128,6 +128,11 @@ const Admin = () => {
     open: false, name: "", onConfirm: () => {},
   });
 
+  // About section
+  const [aboutMeta, setAboutMeta] = useState<AboutMeta>({ image_url: "", image_alt: "Portrait", image_grayscale: true });
+  const [aboutBlocks, setAboutBlocks] = useState<AboutBlock[]>([]);
+  const [aboutSaving, setAboutSaving] = useState(false);
+
   const fetchMessages = useCallback(async () => {
     const { data } = await supabase.from("contact_messages").select("*").order("created_at", { ascending: false });
     setMessages(data || []);
