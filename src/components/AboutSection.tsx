@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { ArrowRight, ChevronDown } from "lucide-react";
+import { ArrowRight, ChevronDown, Facebook, Instagram } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import nafizAbout from "@/assets/nafiz-about.jpg";
 
@@ -18,12 +18,34 @@ const AboutSection = () => {
             transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
             className="bg-card flex items-center justify-center p-8 lg:p-10"
           >
-            <div className="aspect-[3/4] w-full max-w-[280px] overflow-hidden">
-              <img
-                src={nafizAbout}
-                alt="Portrait of MD. Nafiz Fuad, architect based in Dhaka, Bangladesh"
-                className="w-full h-full object-cover grayscale"
-              />
+            <div className="flex flex-col items-center w-full max-w-[280px]">
+              <div className="aspect-[3/4] w-full overflow-hidden">
+                <img
+                  src={nafizAbout}
+                  alt="Portrait of MD. Nafiz Fuad, architect based in Dhaka, Bangladesh"
+                  className="w-full h-full object-cover grayscale"
+                />
+              </div>
+              <div className="mt-4 flex items-center gap-3 self-start">
+                <a
+                  href="https://www.instagram.com/chintak_nafiz/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Instagram"
+                  className="w-9 h-9 flex items-center justify-center border border-border text-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
+                >
+                  <Instagram className="w-4 h-4" />
+                </a>
+                <a
+                  href="https://www.facebook.com/rjnafiz.fuad"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Facebook"
+                  className="w-9 h-9 flex items-center justify-center border border-border text-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
+                >
+                  <Facebook className="w-4 h-4" />
+                </a>
+              </div>
             </div>
           </motion.div>
 
