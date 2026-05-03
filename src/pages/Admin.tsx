@@ -539,6 +539,63 @@ const Admin = () => {
     }
   };
 
+  // ===== ABOUT =====
+  const handleAboutImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!e.target.files?.[0]) return;
+    setUploading(true);
+    const file = e.target.files[0];
+    const url = await uploadImage(file, "about-images", `portrait-${Date.now()}.${file.name.split(".").pop()}`);
+    if (url) setAboutMeta({ ...aboutMeta, image_url: url });
+    setUploading(false);
+  };
+  const saveAboutMeta = async () => {
+    setAboutSaving(true);
+    const payload = {
+      image_url: aboutMeta.image_url || "",
+      image_alt: aboutMeta.image_alt || "Portrait",
+      image_grayscale: aboutMeta.image_grayscale,
+    };
+    let error;
+    if (aboutMeta.id) {
+      ({ error } = await supabase.from("about_section").update(payload).eq("id", aboutMeta.id));
+    } else {
+      const res = await supabase.from("about_section").insert(payload).select().maybeSingle();
+      error = res.error;
+      if (res.data) setAboutMeta(res.data as AboutMeta);
+    }
+    setAboutSaving(false);
+    toast({ title: error ? "Failed to save" : "About image saved", variant: error ? "destructive" : "default" });
+  };
+  const updateBlock = (id: string, patch: Partial<AboutBlock>) => {
+    setAboutBlocks((prev) => prev.map((b) => (b.id === id ? { ...b, ...patch } : b)));
+  };
+  const saveBlock = async (b: AboutBlock) => {
+    const { id, ...rest } = b;
+    const { error } = await supabase.from("about_blocks").update(rest).eq("id", id);
+    toast({ title: error ? "Failed to save block" : "Block saved", variant: error ? "destructive" : "default" });
+  };
+  const addBlock = async () => {
+    const maxPos = aboutBlocks.reduce((m, b) => Math.max(m, b.position), 0);
+    const { data, error } = await supabase
+      .from("about_blocks")
+      .insert({ kind: "paragraph", content: "New text", position: maxPos + 10 })
+      .select()
+      .maybeSingle();
+    if (error || !data) { toast({ title: "Failed to add", variant: "destructive" }); return; }
+    setAboutBlocks((prev) => [...prev, data as AboutBlock]);
+  };
+  const deleteBlock = (b: AboutBlock) => {
+    setDeleteDialog({
+      open: true, name: b.content.slice(0, 40) || "Block",
+      onConfirm: async () => {
+        await supabase.from("about_blocks").delete().eq("id", b.id);
+        setAboutBlocks((prev) => prev.filter((x) => x.id !== b.id));
+        toast({ title: "Block deleted" });
+        setDeleteDialog({ open: false, name: "", onConfirm: () => {} });
+      },
+    });
+  };
+
   if (!authed) return null;
 
   const inputClass = "w-full px-3 py-2 bg-transparent border border-border rounded text-foreground focus:border-accent focus:outline-none";
