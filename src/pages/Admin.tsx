@@ -550,6 +550,7 @@ const Admin = () => {
 
   const tabs: { key: TabType; label: string; icon?: React.ReactNode; count?: number }[] = [
     { key: "messages", label: "Messages", count: messages.length },
+    { key: "about", label: "About", count: aboutBlocks.length },
     { key: "projects", label: "Projects", count: projects.length },
     { key: "awards", label: "Awards", count: awards.length },
     { key: "photography", label: "Photography", count: photos.length },
