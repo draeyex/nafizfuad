@@ -153,6 +153,14 @@ const Admin = () => {
     const { data } = await supabase.from("categories").select("name").order("name");
     if (data) setCategories(data.map((c: any) => c.name));
   }, []);
+  const fetchAbout = useCallback(async () => {
+    const [{ data: meta }, { data: blocks }] = await Promise.all([
+      supabase.from("about_section").select("*").limit(1).maybeSingle(),
+      supabase.from("about_blocks").select("*").order("position", { ascending: true }),
+    ]);
+    if (meta) setAboutMeta(meta as AboutMeta);
+    if (blocks) setAboutBlocks(blocks as AboutBlock[]);
+  }, []);
 
   const fetchUsers = useCallback(async () => {
     setUsersLoading(true);
