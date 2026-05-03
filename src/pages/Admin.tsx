@@ -49,7 +49,37 @@ function toSlug(title: string): string {
   return title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 }
 
-type TabType = "messages" | "projects" | "awards" | "photography" | "users" | "settings";
+type TabType = "messages" | "about" | "projects" | "awards" | "photography" | "users" | "settings";
+
+type AboutBlock = {
+  id: string;
+  kind: string;
+  content: string;
+  link: string;
+  font_family: string;
+  font_size: string;
+  font_weight: string;
+  text_color: string;
+  margin_bottom: string;
+  line_height: string;
+  letter_spacing: string;
+  text_align: string;
+  uppercase: boolean;
+  underline: boolean;
+  italic: boolean;
+  position: number;
+};
+type AboutMeta = { id?: string; image_url: string; image_alt: string; image_grayscale: boolean };
+
+const FONT_FAMILIES = ["sans", "display", "body", "hero", "serif", "mono"];
+const FONT_SIZES = ["text-xs","text-sm","text-base","text-lg","text-xl","text-2xl","text-3xl","text-4xl","text-5xl","text-6xl"];
+const FONT_WEIGHTS = ["font-thin","font-extralight","font-light","font-normal","font-medium","font-semibold","font-bold","font-extrabold","font-black"];
+const TEXT_COLORS = ["text-foreground","text-muted-foreground","text-primary","text-accent","text-destructive"];
+const MARGINS = ["mb-0","mb-1","mb-2","mb-3","mb-4","mb-6","mb-8","mb-10","mb-12","mb-16"];
+const LINE_HEIGHTS = ["leading-none","leading-tight","leading-snug","leading-normal","leading-relaxed","leading-loose"];
+const LETTER_SPACING = ["tracking-tighter","tracking-tight","tracking-normal","tracking-wide","tracking-wider","tracking-widest"];
+const TEXT_ALIGNS = ["text-left","text-center","text-right"];
+const BLOCK_KINDS = ["heading","paragraph","button"];
 
 const Admin = () => {
   const [messages, setMessages] = useState<ContactMessage[]>([]);
@@ -98,6 +128,11 @@ const Admin = () => {
     open: false, name: "", onConfirm: () => {},
   });
 
+  // About section
+  const [aboutMeta, setAboutMeta] = useState<AboutMeta>({ image_url: "", image_alt: "Portrait", image_grayscale: true });
+  const [aboutBlocks, setAboutBlocks] = useState<AboutBlock[]>([]);
+  const [aboutSaving, setAboutSaving] = useState(false);
+
   const fetchMessages = useCallback(async () => {
     const { data } = await supabase.from("contact_messages").select("*").order("created_at", { ascending: false });
     setMessages(data || []);
@@ -117,6 +152,14 @@ const Admin = () => {
   const fetchCategories = useCallback(async () => {
     const { data } = await supabase.from("categories").select("name").order("name");
     if (data) setCategories(data.map((c: any) => c.name));
+  }, []);
+  const fetchAbout = useCallback(async () => {
+    const [{ data: meta }, { data: blocks }] = await Promise.all([
+      supabase.from("about_section").select("*").limit(1).maybeSingle(),
+      supabase.from("about_blocks").select("*").order("position", { ascending: true }),
+    ]);
+    if (meta) setAboutMeta(meta as AboutMeta);
+    if (blocks) setAboutBlocks(blocks as AboutBlock[]);
   }, []);
 
   const fetchUsers = useCallback(async () => {
@@ -192,9 +235,9 @@ const Admin = () => {
 
   const fetchAll = useCallback(async () => {
     setLoading(true);
-    await Promise.all([fetchMessages(), fetchProjects(), fetchAwards(), fetchPhotos(), fetchCategories()]);
+    await Promise.all([fetchMessages(), fetchProjects(), fetchAwards(), fetchPhotos(), fetchCategories(), fetchAbout()]);
     setLoading(false);
-  }, [fetchMessages, fetchProjects, fetchAwards, fetchPhotos, fetchCategories]);
+  }, [fetchMessages, fetchProjects, fetchAwards, fetchPhotos, fetchCategories, fetchAbout]);
 
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_, session) => {
@@ -496,6 +539,63 @@ const Admin = () => {
     }
   };
 
+  // ===== ABOUT =====
+  const handleAboutImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!e.target.files?.[0]) return;
+    setUploading(true);
+    const file = e.target.files[0];
+    const url = await uploadImage(file, "about-images", `portrait-${Date.now()}.${file.name.split(".").pop()}`);
+    if (url) setAboutMeta({ ...aboutMeta, image_url: url });
+    setUploading(false);
+  };
+  const saveAboutMeta = async () => {
+    setAboutSaving(true);
+    const payload = {
+      image_url: aboutMeta.image_url || "",
+      image_alt: aboutMeta.image_alt || "Portrait",
+      image_grayscale: aboutMeta.image_grayscale,
+    };
+    let error;
+    if (aboutMeta.id) {
+      ({ error } = await supabase.from("about_section").update(payload).eq("id", aboutMeta.id));
+    } else {
+      const res = await supabase.from("about_section").insert(payload).select().maybeSingle();
+      error = res.error;
+      if (res.data) setAboutMeta(res.data as AboutMeta);
+    }
+    setAboutSaving(false);
+    toast({ title: error ? "Failed to save" : "About image saved", variant: error ? "destructive" : "default" });
+  };
+  const updateBlock = (id: string, patch: Partial<AboutBlock>) => {
+    setAboutBlocks((prev) => prev.map((b) => (b.id === id ? { ...b, ...patch } : b)));
+  };
+  const saveBlock = async (b: AboutBlock) => {
+    const { id, ...rest } = b;
+    const { error } = await supabase.from("about_blocks").update(rest).eq("id", id);
+    toast({ title: error ? "Failed to save block" : "Block saved", variant: error ? "destructive" : "default" });
+  };
+  const addBlock = async () => {
+    const maxPos = aboutBlocks.reduce((m, b) => Math.max(m, b.position), 0);
+    const { data, error } = await supabase
+      .from("about_blocks")
+      .insert({ kind: "paragraph", content: "New text", position: maxPos + 10 })
+      .select()
+      .maybeSingle();
+    if (error || !data) { toast({ title: "Failed to add", variant: "destructive" }); return; }
+    setAboutBlocks((prev) => [...prev, data as AboutBlock]);
+  };
+  const deleteBlock = (b: AboutBlock) => {
+    setDeleteDialog({
+      open: true, name: b.content.slice(0, 40) || "Block",
+      onConfirm: async () => {
+        await supabase.from("about_blocks").delete().eq("id", b.id);
+        setAboutBlocks((prev) => prev.filter((x) => x.id !== b.id));
+        toast({ title: "Block deleted" });
+        setDeleteDialog({ open: false, name: "", onConfirm: () => {} });
+      },
+    });
+  };
+
   if (!authed) return null;
 
   const inputClass = "w-full px-3 py-2 bg-transparent border border-border rounded text-foreground focus:border-accent focus:outline-none";
@@ -507,6 +607,7 @@ const Admin = () => {
 
   const tabs: { key: TabType; label: string; icon?: React.ReactNode; count?: number }[] = [
     { key: "messages", label: "Messages", count: messages.length },
+    { key: "about", label: "About", count: aboutBlocks.length },
     { key: "projects", label: "Projects", count: projects.length },
     { key: "awards", label: "Awards", count: awards.length },
     { key: "photography", label: "Photography", count: photos.length },
@@ -572,6 +673,146 @@ const Admin = () => {
               </div>
             )}
           </>
+        )}
+
+        {/* ===== ABOUT TAB ===== */}
+        {tab === "about" && (
+          <div className="space-y-8">
+            <div className="border border-border rounded-lg p-5 bg-secondary/20 space-y-4">
+              <h2 className="text-lg font-medium">Portrait Image</h2>
+              {aboutMeta.image_url && (
+                <img src={aboutMeta.image_url} alt={aboutMeta.image_alt} className="w-40 h-52 object-cover rounded" />
+              )}
+              <label className="inline-flex items-center gap-2 px-3 py-2 border border-border rounded cursor-pointer hover:bg-secondary transition-colors text-sm">
+                <Upload size={14} /> {uploading ? "Uploading..." : aboutMeta.image_url ? "Replace Image" : "Upload Image"}
+                <input type="file" accept="image/*" onChange={handleAboutImageUpload} className="hidden" disabled={uploading} />
+              </label>
+              <div>
+                <label className={labelClass}>Image Alt Text</label>
+                <input value={aboutMeta.image_alt} onChange={(e) => setAboutMeta({ ...aboutMeta, image_alt: e.target.value })} className={inputClass} />
+              </div>
+              <label className="inline-flex items-center gap-2 text-sm">
+                <input type="checkbox" checked={aboutMeta.image_grayscale} onChange={(e) => setAboutMeta({ ...aboutMeta, image_grayscale: e.target.checked })} />
+                Apply grayscale filter
+              </label>
+              <div>
+                <button onClick={saveAboutMeta} disabled={aboutSaving}
+                  className="px-4 py-2 bg-primary text-primary-foreground text-sm rounded hover:bg-primary/90 disabled:opacity-50 transition-colors">
+                  {aboutSaving ? "Saving..." : "Save Image Settings"}
+                </button>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-medium">Text Blocks ({aboutBlocks.length})</h2>
+              <button onClick={addBlock} className="flex items-center gap-2 px-3 py-1.5 bg-primary text-primary-foreground text-sm rounded hover:bg-primary/90 transition-colors">
+                <Plus size={14} /> Add Block
+              </button>
+            </div>
+
+            <div className="space-y-4">
+              {aboutBlocks.map((b) => (
+                <div key={b.id} className="border border-border rounded-lg p-4 bg-secondary/20 space-y-3">
+                  <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+                    <div>
+                      <label className={labelClass}>Type</label>
+                      <select value={b.kind} onChange={(e) => updateBlock(b.id, { kind: e.target.value })} className={inputClass}>
+                        {BLOCK_KINDS.map((k) => <option key={k} value={k}>{k}</option>)}
+                      </select>
+                    </div>
+                    <div>
+                      <label className={labelClass}>Position</label>
+                      <input type="number" value={b.position} onChange={(e) => updateBlock(b.id, { position: parseInt(e.target.value) || 0 })} className={inputClass} />
+                    </div>
+                    {b.kind === "button" && (
+                      <div className="md:col-span-2">
+                        <label className={labelClass}>Link (e.g. /projects or https://...)</label>
+                        <input value={b.link} onChange={(e) => updateBlock(b.id, { link: e.target.value })} className={inputClass} />
+                      </div>
+                    )}
+                  </div>
+
+                  <div>
+                    <label className={labelClass}>Content</label>
+                    <textarea value={b.content} onChange={(e) => updateBlock(b.id, { content: e.target.value })}
+                      rows={b.kind === "paragraph" ? 4 : 2} className={inputClass + " resize-none"} />
+                  </div>
+
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    <div>
+                      <label className={labelClass}>Font Family</label>
+                      <select value={b.font_family} onChange={(e) => updateBlock(b.id, { font_family: e.target.value })} className={inputClass}>
+                        {FONT_FAMILIES.map((f) => <option key={f} value={f}>{f}</option>)}
+                      </select>
+                    </div>
+                    <div>
+                      <label className={labelClass}>Size</label>
+                      <select value={b.font_size} onChange={(e) => updateBlock(b.id, { font_size: e.target.value })} className={inputClass}>
+                        {FONT_SIZES.map((f) => <option key={f} value={f}>{f}</option>)}
+                      </select>
+                    </div>
+                    <div>
+                      <label className={labelClass}>Weight</label>
+                      <select value={b.font_weight} onChange={(e) => updateBlock(b.id, { font_weight: e.target.value })} className={inputClass}>
+                        {FONT_WEIGHTS.map((f) => <option key={f} value={f}>{f}</option>)}
+                      </select>
+                    </div>
+                    <div>
+                      <label className={labelClass}>Color</label>
+                      <select value={b.text_color} onChange={(e) => updateBlock(b.id, { text_color: e.target.value })} className={inputClass}>
+                        {TEXT_COLORS.map((f) => <option key={f} value={f}>{f}</option>)}
+                      </select>
+                    </div>
+                    <div>
+                      <label className={labelClass}>Margin Bottom</label>
+                      <select value={b.margin_bottom} onChange={(e) => updateBlock(b.id, { margin_bottom: e.target.value })} className={inputClass}>
+                        {MARGINS.map((f) => <option key={f} value={f}>{f}</option>)}
+                      </select>
+                    </div>
+                    <div>
+                      <label className={labelClass}>Line Height</label>
+                      <select value={b.line_height} onChange={(e) => updateBlock(b.id, { line_height: e.target.value })} className={inputClass}>
+                        {LINE_HEIGHTS.map((f) => <option key={f} value={f}>{f}</option>)}
+                      </select>
+                    </div>
+                    <div>
+                      <label className={labelClass}>Letter Spacing</label>
+                      <select value={b.letter_spacing} onChange={(e) => updateBlock(b.id, { letter_spacing: e.target.value })} className={inputClass}>
+                        {LETTER_SPACING.map((f) => <option key={f} value={f}>{f}</option>)}
+                      </select>
+                    </div>
+                    <div>
+                      <label className={labelClass}>Align</label>
+                      <select value={b.text_align} onChange={(e) => updateBlock(b.id, { text_align: e.target.value })} className={inputClass}>
+                        {TEXT_ALIGNS.map((f) => <option key={f} value={f}>{f}</option>)}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-4 text-sm">
+                    <label className="inline-flex items-center gap-1.5">
+                      <input type="checkbox" checked={b.uppercase} onChange={(e) => updateBlock(b.id, { uppercase: e.target.checked })} /> Uppercase
+                    </label>
+                    <label className="inline-flex items-center gap-1.5">
+                      <input type="checkbox" checked={b.italic} onChange={(e) => updateBlock(b.id, { italic: e.target.checked })} /> Italic
+                    </label>
+                    <label className="inline-flex items-center gap-1.5">
+                      <input type="checkbox" checked={b.underline} onChange={(e) => updateBlock(b.id, { underline: e.target.checked })} /> Underline
+                    </label>
+                  </div>
+
+                  <div className="flex gap-2 pt-2 border-t border-border">
+                    <button onClick={() => saveBlock(b)} className="px-4 py-1.5 bg-primary text-primary-foreground text-xs rounded hover:bg-primary/90 transition-colors">
+                      Save Block
+                    </button>
+                    <button onClick={() => deleteBlock(b)} className="px-3 py-1.5 border border-border text-xs rounded hover:bg-destructive hover:text-destructive-foreground transition-colors">
+                      <Trash2 size={12} className="inline mr-1" /> Delete
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
         )}
 
         {/* ===== PROJECTS TAB ===== */}

@@ -3,6 +3,14 @@ import type { Config } from "tailwindcss";
 export default {
   darkMode: ["class"],
   content: ["./pages/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./app/**/*.{ts,tsx}", "./src/**/*.{ts,tsx}"],
+  safelist: [
+    { pattern: /^font-(sans|serif|mono|display|body|hero|thin|extralight|light|normal|medium|semibold|bold|extrabold|black)$/ },
+    { pattern: /^text-(xs|sm|base|lg|xl|2xl|3xl|4xl|5xl|6xl|7xl|left|center|right|foreground|muted-foreground|primary|accent|destructive|background|secondary-foreground)$/ },
+    { pattern: /^leading-(none|tight|snug|normal|relaxed|loose)$/ },
+    { pattern: /^tracking-(tighter|tight|normal|wide|wider|widest)$/ },
+    { pattern: /^mb-(0|1|2|3|4|5|6|8|10|12|16)$/ },
+    "italic", "underline", "uppercase",
+  ],
   prefix: "",
   theme: {
     container: {
