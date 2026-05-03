@@ -1,10 +1,76 @@
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, ChevronDown, Facebook, Instagram } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
 import nafizAbout from "@/assets/nafiz-about.jpg";
+
+type AboutBlock = {
+  id: string;
+  kind: string; // heading | paragraph | button
+  content: string;
+  link: string;
+  font_family: string;
+  font_size: string;
+  font_weight: string;
+  text_color: string;
+  margin_bottom: string;
+  line_height: string;
+  letter_spacing: string;
+  text_align: string;
+  uppercase: boolean;
+  underline: boolean;
+  italic: boolean;
+  position: number;
+};
+
+type AboutMeta = {
+  image_url: string;
+  image_alt: string;
+  image_grayscale: boolean;
+};
 
 const AboutSection = () => {
   const navigate = useNavigate();
+  const [blocks, setBlocks] = useState<AboutBlock[]>([]);
+  const [meta, setMeta] = useState<AboutMeta>({
+    image_url: "",
+    image_alt: "Portrait of MD. Nafiz Fuad",
+    image_grayscale: true,
+  });
+
+  useEffect(() => {
+    (async () => {
+      const [{ data: blocksData }, { data: metaData }] = await Promise.all([
+        supabase.from("about_blocks").select("*").order("position", { ascending: true }),
+        supabase.from("about_section").select("*").limit(1).maybeSingle(),
+      ]);
+      if (blocksData) setBlocks(blocksData as AboutBlock[]);
+      if (metaData) setMeta(metaData as AboutMeta);
+    })();
+  }, []);
+
+  const buildClass = (b: AboutBlock) =>
+    [
+      `font-${b.font_family}`,
+      b.font_size,
+      b.font_weight,
+      b.text_color,
+      b.margin_bottom,
+      b.line_height,
+      b.letter_spacing,
+      b.text_align,
+      b.uppercase ? "uppercase" : "",
+      b.underline ? "underline" : "",
+      b.italic ? "italic" : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
+
+  const headingsAndParas = blocks.filter((b) => b.kind !== "button");
+  const buttons = blocks.filter((b) => b.kind === "button");
+
+  const imgSrc = meta.image_url && meta.image_url.trim() !== "" ? meta.image_url : nafizAbout;
 
   return (
     <section id="about" className="py-16 lg:py-24 flex flex-col items-center justify-center">
@@ -21,9 +87,9 @@ const AboutSection = () => {
             <div className="flex flex-col items-center w-full max-w-[280px]">
               <div className="aspect-[3/4] w-full overflow-hidden">
                 <img
-                  src={nafizAbout}
-                  alt="Portrait of MD. Nafiz Fuad, architect based in Dhaka, Bangladesh"
-                  className="w-full h-full object-cover grayscale"
+                  src={imgSrc}
+                  alt={meta.image_alt}
+                  className={`w-full h-full object-cover ${meta.image_grayscale ? "grayscale" : ""}`}
                 />
               </div>
               <div className="mt-4 flex items-center gap-3 self-start">
@@ -57,41 +123,35 @@ const AboutSection = () => {
             transition={{ duration: 0.7, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
             className="border-t lg:border-t-0 lg:border-l border-border p-8 lg:p-10 flex flex-col justify-center"
           >
-            <p className="text-sm text-muted-foreground mb-1">Hi, I am</p>
-            <h2 className="text-3xl md:text-4xl font-display font-bold mb-1 leading-tight">
-              NAFIZ FUAD
-            </h2>
-            <p className="text-sm text-muted-foreground mb-6">IDEB: 71732</p>
+            {headingsAndParas.map((b) =>
+              b.kind === "heading" ? (
+                <h2 key={b.id} className={buildClass(b)}>
+                  {b.content}
+                </h2>
+              ) : (
+                <p key={b.id} className={buildClass(b)}>
+                  {b.content}
+                </p>
+              )
+            )}
 
-            <div className="space-y-4 text-muted-foreground leading-relaxed text-sm mb-8">
-              <p>
-                My journey in architecture is defined by a commitment to creating spaces that
-                don't just exist but resonate. I believe in the power of humble materials and
-                thoughtful craftsmanship to tell stories of light, shadow, and human connection.
-              </p>
-              <p>
-                With a background working alongside visionary teams at Chinta Sthapatya and
-                Dream House Builders, I've honed a hands-on approach that bridges the gap
-                between digital precision and on-site implementation. My work is a continuous
-                exploration of how Bengali cultural heritage can be distilled into minimal,
-                contemporary forms.
-              </p>
-            </div>
-
-            <div className="flex items-center gap-4">
-              <button
-                onClick={() => navigate("/projects")}
-                className="px-6 py-2.5 border border-border text-foreground text-sm tracking-wide hover:bg-accent hover:text-accent-foreground transition-colors duration-300 flex items-center gap-2 active:scale-[0.97]"
-              >
-                Projects <ArrowRight className="w-4 h-4" />
-              </button>
-              <button
-                onClick={() => navigate("/photography")}
-                className="px-6 py-2.5 border border-border text-foreground text-sm tracking-wide hover:bg-accent hover:text-accent-foreground transition-colors duration-300 flex items-center gap-2 active:scale-[0.97]"
-              >
-                Photography <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
+            {buttons.length > 0 && (
+              <div className="flex items-center gap-4 flex-wrap">
+                {buttons.map((b) => (
+                  <button
+                    key={b.id}
+                    onClick={() => {
+                      if (!b.link) return;
+                      if (b.link.startsWith("http")) window.open(b.link, "_blank");
+                      else navigate(b.link);
+                    }}
+                    className="px-6 py-2.5 border border-border text-foreground text-sm tracking-wide hover:bg-accent hover:text-accent-foreground transition-colors duration-300 flex items-center gap-2 active:scale-[0.97]"
+                  >
+                    {b.content} <ArrowRight className="w-4 h-4" />
+                  </button>
+                ))}
+              </div>
+            )}
           </motion.div>
         </div>
       </div>
