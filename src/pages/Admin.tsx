@@ -235,9 +235,9 @@ const Admin = () => {
 
   const fetchAll = useCallback(async () => {
     setLoading(true);
-    await Promise.all([fetchMessages(), fetchProjects(), fetchAwards(), fetchPhotos(), fetchCategories()]);
+    await Promise.all([fetchMessages(), fetchProjects(), fetchAwards(), fetchPhotos(), fetchCategories(), fetchAbout()]);
     setLoading(false);
-  }, [fetchMessages, fetchProjects, fetchAwards, fetchPhotos, fetchCategories]);
+  }, [fetchMessages, fetchProjects, fetchAwards, fetchPhotos, fetchCategories, fetchAbout]);
 
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_, session) => {
