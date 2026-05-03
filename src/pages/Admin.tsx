@@ -49,7 +49,37 @@ function toSlug(title: string): string {
   return title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 }
 
-type TabType = "messages" | "projects" | "awards" | "photography" | "users" | "settings";
+type TabType = "messages" | "about" | "projects" | "awards" | "photography" | "users" | "settings";
+
+type AboutBlock = {
+  id: string;
+  kind: string;
+  content: string;
+  link: string;
+  font_family: string;
+  font_size: string;
+  font_weight: string;
+  text_color: string;
+  margin_bottom: string;
+  line_height: string;
+  letter_spacing: string;
+  text_align: string;
+  uppercase: boolean;
+  underline: boolean;
+  italic: boolean;
+  position: number;
+};
+type AboutMeta = { id?: string; image_url: string; image_alt: string; image_grayscale: boolean };
+
+const FONT_FAMILIES = ["sans", "display", "body", "hero", "serif", "mono"];
+const FONT_SIZES = ["text-xs","text-sm","text-base","text-lg","text-xl","text-2xl","text-3xl","text-4xl","text-5xl","text-6xl"];
+const FONT_WEIGHTS = ["font-thin","font-extralight","font-light","font-normal","font-medium","font-semibold","font-bold","font-extrabold","font-black"];
+const TEXT_COLORS = ["text-foreground","text-muted-foreground","text-primary","text-accent","text-destructive"];
+const MARGINS = ["mb-0","mb-1","mb-2","mb-3","mb-4","mb-6","mb-8","mb-10","mb-12","mb-16"];
+const LINE_HEIGHTS = ["leading-none","leading-tight","leading-snug","leading-normal","leading-relaxed","leading-loose"];
+const LETTER_SPACING = ["tracking-tighter","tracking-tight","tracking-normal","tracking-wide","tracking-wider","tracking-widest"];
+const TEXT_ALIGNS = ["text-left","text-center","text-right"];
+const BLOCK_KINDS = ["heading","paragraph","button"];
 
 const Admin = () => {
   const [messages, setMessages] = useState<ContactMessage[]>([]);
