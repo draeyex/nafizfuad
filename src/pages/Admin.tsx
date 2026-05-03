@@ -675,6 +675,146 @@ const Admin = () => {
           </>
         )}
 
+        {/* ===== ABOUT TAB ===== */}
+        {tab === "about" && (
+          <div className="space-y-8">
+            <div className="border border-border rounded-lg p-5 bg-secondary/20 space-y-4">
+              <h2 className="text-lg font-medium">Portrait Image</h2>
+              {aboutMeta.image_url && (
+                <img src={aboutMeta.image_url} alt={aboutMeta.image_alt} className="w-40 h-52 object-cover rounded" />
+              )}
+              <label className="inline-flex items-center gap-2 px-3 py-2 border border-border rounded cursor-pointer hover:bg-secondary transition-colors text-sm">
+                <Upload size={14} /> {uploading ? "Uploading..." : aboutMeta.image_url ? "Replace Image" : "Upload Image"}
+                <input type="file" accept="image/*" onChange={handleAboutImageUpload} className="hidden" disabled={uploading} />
+              </label>
+              <div>
+                <label className={labelClass}>Image Alt Text</label>
+                <input value={aboutMeta.image_alt} onChange={(e) => setAboutMeta({ ...aboutMeta, image_alt: e.target.value })} className={inputClass} />
+              </div>
+              <label className="inline-flex items-center gap-2 text-sm">
+                <input type="checkbox" checked={aboutMeta.image_grayscale} onChange={(e) => setAboutMeta({ ...aboutMeta, image_grayscale: e.target.checked })} />
+                Apply grayscale filter
+              </label>
+              <div>
+                <button onClick={saveAboutMeta} disabled={aboutSaving}
+                  className="px-4 py-2 bg-primary text-primary-foreground text-sm rounded hover:bg-primary/90 disabled:opacity-50 transition-colors">
+                  {aboutSaving ? "Saving..." : "Save Image Settings"}
+                </button>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-medium">Text Blocks ({aboutBlocks.length})</h2>
+              <button onClick={addBlock} className="flex items-center gap-2 px-3 py-1.5 bg-primary text-primary-foreground text-sm rounded hover:bg-primary/90 transition-colors">
+                <Plus size={14} /> Add Block
+              </button>
+            </div>
+
+            <div className="space-y-4">
+              {aboutBlocks.map((b) => (
+                <div key={b.id} className="border border-border rounded-lg p-4 bg-secondary/20 space-y-3">
+                  <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+                    <div>
+                      <label className={labelClass}>Type</label>
+                      <select value={b.kind} onChange={(e) => updateBlock(b.id, { kind: e.target.value })} className={inputClass}>
+                        {BLOCK_KINDS.map((k) => <option key={k} value={k}>{k}</option>)}
+                      </select>
+                    </div>
+                    <div>
+                      <label className={labelClass}>Position</label>
+                      <input type="number" value={b.position} onChange={(e) => updateBlock(b.id, { position: parseInt(e.target.value) || 0 })} className={inputClass} />
+                    </div>
+                    {b.kind === "button" && (
+                      <div className="md:col-span-2">
+                        <label className={labelClass}>Link (e.g. /projects or https://...)</label>
+                        <input value={b.link} onChange={(e) => updateBlock(b.id, { link: e.target.value })} className={inputClass} />
+                      </div>
+                    )}
+                  </div>
+
+                  <div>
+                    <label className={labelClass}>Content</label>
+                    <textarea value={b.content} onChange={(e) => updateBlock(b.id, { content: e.target.value })}
+                      rows={b.kind === "paragraph" ? 4 : 2} className={inputClass + " resize-none"} />
+                  </div>
+
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    <div>
+                      <label className={labelClass}>Font Family</label>
+                      <select value={b.font_family} onChange={(e) => updateBlock(b.id, { font_family: e.target.value })} className={inputClass}>
+                        {FONT_FAMILIES.map((f) => <option key={f} value={f}>{f}</option>)}
+                      </select>
+                    </div>
+                    <div>
+                      <label className={labelClass}>Size</label>
+                      <select value={b.font_size} onChange={(e) => updateBlock(b.id, { font_size: e.target.value })} className={inputClass}>
+                        {FONT_SIZES.map((f) => <option key={f} value={f}>{f}</option>)}
+                      </select>
+                    </div>
+                    <div>
+                      <label className={labelClass}>Weight</label>
+                      <select value={b.font_weight} onChange={(e) => updateBlock(b.id, { font_weight: e.target.value })} className={inputClass}>
+                        {FONT_WEIGHTS.map((f) => <option key={f} value={f}>{f}</option>)}
+                      </select>
+                    </div>
+                    <div>
+                      <label className={labelClass}>Color</label>
+                      <select value={b.text_color} onChange={(e) => updateBlock(b.id, { text_color: e.target.value })} className={inputClass}>
+                        {TEXT_COLORS.map((f) => <option key={f} value={f}>{f}</option>)}
+                      </select>
+                    </div>
+                    <div>
+                      <label className={labelClass}>Margin Bottom</label>
+                      <select value={b.margin_bottom} onChange={(e) => updateBlock(b.id, { margin_bottom: e.target.value })} className={inputClass}>
+                        {MARGINS.map((f) => <option key={f} value={f}>{f}</option>)}
+                      </select>
+                    </div>
+                    <div>
+                      <label className={labelClass}>Line Height</label>
+                      <select value={b.line_height} onChange={(e) => updateBlock(b.id, { line_height: e.target.value })} className={inputClass}>
+                        {LINE_HEIGHTS.map((f) => <option key={f} value={f}>{f}</option>)}
+                      </select>
+                    </div>
+                    <div>
+                      <label className={labelClass}>Letter Spacing</label>
+                      <select value={b.letter_spacing} onChange={(e) => updateBlock(b.id, { letter_spacing: e.target.value })} className={inputClass}>
+                        {LETTER_SPACING.map((f) => <option key={f} value={f}>{f}</option>)}
+                      </select>
+                    </div>
+                    <div>
+                      <label className={labelClass}>Align</label>
+                      <select value={b.text_align} onChange={(e) => updateBlock(b.id, { text_align: e.target.value })} className={inputClass}>
+                        {TEXT_ALIGNS.map((f) => <option key={f} value={f}>{f}</option>)}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-4 text-sm">
+                    <label className="inline-flex items-center gap-1.5">
+                      <input type="checkbox" checked={b.uppercase} onChange={(e) => updateBlock(b.id, { uppercase: e.target.checked })} /> Uppercase
+                    </label>
+                    <label className="inline-flex items-center gap-1.5">
+                      <input type="checkbox" checked={b.italic} onChange={(e) => updateBlock(b.id, { italic: e.target.checked })} /> Italic
+                    </label>
+                    <label className="inline-flex items-center gap-1.5">
+                      <input type="checkbox" checked={b.underline} onChange={(e) => updateBlock(b.id, { underline: e.target.checked })} /> Underline
+                    </label>
+                  </div>
+
+                  <div className="flex gap-2 pt-2 border-t border-border">
+                    <button onClick={() => saveBlock(b)} className="px-4 py-1.5 bg-primary text-primary-foreground text-xs rounded hover:bg-primary/90 transition-colors">
+                      Save Block
+                    </button>
+                    <button onClick={() => deleteBlock(b)} className="px-3 py-1.5 border border-border text-xs rounded hover:bg-destructive hover:text-destructive-foreground transition-colors">
+                      <Trash2 size={12} className="inline mr-1" /> Delete
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* ===== PROJECTS TAB ===== */}
         {tab === "projects" && !editingProject && (
           <>
