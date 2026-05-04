@@ -1,6 +1,5 @@
 import { motion } from "framer-motion";
-import { Link } from "react-router-dom";
-import { Settings } from "lucide-react";
+
 const Footer = () => {
   return (
     <motion.footer
@@ -16,9 +15,6 @@ const Footer = () => {
             <span className="font-light">NAFIZ</span>{" "}
             <span className="font-semibold">FUAD</span>
           </p>
-          <Link to="/admin" className="text-muted-foreground/40 hover:text-muted-foreground transition-colors" title="Admin">
-            <Settings size={12} />
-          </Link>
         </div>
         <p className="text-xs text-muted-foreground">
           © {new Date().getFullYear()} MD. Nafiz Fuad. All rights reserved.
