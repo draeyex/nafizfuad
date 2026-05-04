@@ -14,6 +14,7 @@ import PhotoDetail from "./pages/PhotoDetail";
 import ProjectDetail from "./pages/ProjectDetail";
 import AwardDetail from "./pages/AwardDetail";
 import WhatsAppButton from "./components/WhatsAppButton";
+import SmoothScroll from "./components/SmoothScroll";
 
 const ContactWhatsApp = () => {
   const { pathname } = useLocation();
@@ -85,6 +86,7 @@ const App = () => (
       <Analytics />
       <BrowserRouter>
         <PageTitle />
+        <SmoothScroll />
         <ContactWhatsApp />
         <Routes>
           <Route path="/" element={<Index />} />
