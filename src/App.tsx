@@ -62,6 +62,20 @@ const queryClient = new QueryClient();
 
 const PageTitle = () => {
   const { pathname } = useLocation();
+  const [livePath, setLivePath] = useState(pathname);
+
+  useEffect(() => setLivePath(window.location.pathname), [pathname]);
+
+  useEffect(() => {
+    const update = () => setLivePath(window.location.pathname);
+    window.addEventListener("popstate", update);
+    window.addEventListener("locationchange", update);
+    return () => {
+      window.removeEventListener("popstate", update);
+      window.removeEventListener("locationchange", update);
+    };
+  }, []);
+
   useEffect(() => {
     const map: Record<string, string> = {
       "/": "Nafiz Fuad | Home",
@@ -73,8 +87,8 @@ const PageTitle = () => {
       "/admin": "Nafiz Fuad | Admin",
       "/login": "Nafiz Fuad | Login",
     };
-    document.title = map[pathname] || "Nafiz Fuad";
-  }, [pathname]);
+    document.title = map[livePath] || "Nafiz Fuad";
+  }, [livePath]);
   return null;
 };
 
