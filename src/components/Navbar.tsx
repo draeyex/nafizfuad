@@ -62,10 +62,15 @@ const Navbar = () => {
     setIsOpen(false);
     if (link.section) {
       if (location.pathname === "/" || sectionPaths.includes(location.pathname)) {
-        setTimeout(() => {
-          const el = document.getElementById(link.section!);
-          if (el) el.scrollIntoView({ behavior: "smooth" });
-        }, 50);
+        const el = document.getElementById(link.section!);
+        if (el) {
+          const lenis = (window as any).__lenis;
+          if (lenis?.scrollTo) {
+            lenis.scrollTo(el, { offset: -64 });
+          } else {
+            window.scrollTo({ top: el.offsetTop - 64, behavior: "smooth" });
+          }
+        }
         window.history.replaceState(null, "", link.href);
         setActivePath(link.href);
       } else {
