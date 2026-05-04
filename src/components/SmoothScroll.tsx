@@ -1,29 +1,28 @@
 import { useEffect } from "react";
-import { useLocation } from "react-router-dom";
 import Lenis from "lenis";
 
-// Routes that use the custom section-snap engine — Lenis must NOT run there.
-const SNAP_ROUTES = new Set(["/", "/about", "/projects", "/awards", "/contact"]);
-
+/**
+ * Global Lenis smooth scrolling on the window.
+ * - Single rAF loop, cleaned up on unmount
+ * - Disabled if user prefers reduced motion
+ * - Lets native touch scrolling stay (better on mobile)
+ */
 const SmoothScroll = () => {
-  const { pathname } = useLocation();
-
   useEffect(() => {
-    if (SNAP_ROUTES.has(pathname)) return;
-
-    // Respect user reduced-motion preference
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (prefersReduced) return;
 
     const lenis = new Lenis({
-      duration: 1.05,
+      duration: 1.0,
       easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       wheelMultiplier: 1,
       touchMultiplier: 1.2,
       smoothWheel: true,
-      // Do not smooth touch on mobile — native scrolling feels better
       syncTouch: false,
     });
+
+    // Expose for programmatic scrollTo (e.g. nav links, URL-driven jumps)
+    (window as any).__lenis = lenis;
 
     let rafId = 0;
     const raf = (time: number) => {
@@ -35,8 +34,9 @@ const SmoothScroll = () => {
     return () => {
       cancelAnimationFrame(rafId);
       lenis.destroy();
+      delete (window as any).__lenis;
     };
-  }, [pathname]);
+  }, []);
 
   return null;
 };

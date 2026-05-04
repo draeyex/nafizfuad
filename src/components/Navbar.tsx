@@ -24,33 +24,13 @@ const Navbar = () => {
   // Desktop: auto-open menu at top, collapse on scroll
   useEffect(() => {
     if (isMobile) return;
-
     const handleScroll = () => {
-      const scrollY = window.scrollY || document.documentElement.scrollTop;
-      // Also check the snap container
-      const container = document.querySelector('.overflow-y-auto.lg\\:overflow-hidden');
-      const containerScroll = container ? container.scrollTop : 0;
-      const totalScroll = scrollY + containerScroll;
-
-      if (totalScroll > 80) {
+      if ((window.scrollY || document.documentElement.scrollTop) > 80) {
         setIsOpen(false);
       }
     };
-
     window.addEventListener("scroll", handleScroll, { passive: true });
-
-    // Also listen on snap container
-    const container = document.querySelector('.overflow-y-auto.lg\\:overflow-hidden');
-    if (container) {
-      container.addEventListener("scroll", handleScroll, { passive: true });
-    }
-
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-      if (container) {
-        container.removeEventListener("scroll", handleScroll);
-      }
-    };
+    return () => window.removeEventListener("scroll", handleScroll);
   }, [isMobile, location.pathname]);
 
   // Track active section from scroll
@@ -82,10 +62,15 @@ const Navbar = () => {
     setIsOpen(false);
     if (link.section) {
       if (location.pathname === "/" || sectionPaths.includes(location.pathname)) {
-        setTimeout(() => {
-          const el = document.getElementById(link.section!);
-          if (el) el.scrollIntoView({ behavior: "smooth" });
-        }, 50);
+        const el = document.getElementById(link.section!);
+        if (el) {
+          const lenis = (window as any).__lenis;
+          if (lenis?.scrollTo) {
+            lenis.scrollTo(el, { offset: -64 });
+          } else {
+            window.scrollTo({ top: el.offsetTop - 64, behavior: "smooth" });
+          }
+        }
         window.history.replaceState(null, "", link.href);
         setActivePath(link.href);
       } else {
