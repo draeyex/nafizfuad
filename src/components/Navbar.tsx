@@ -24,33 +24,13 @@ const Navbar = () => {
   // Desktop: auto-open menu at top, collapse on scroll
   useEffect(() => {
     if (isMobile) return;
-
     const handleScroll = () => {
-      const scrollY = window.scrollY || document.documentElement.scrollTop;
-      // Also check the snap container
-      const container = document.querySelector('.overflow-y-auto.lg\\:overflow-hidden');
-      const containerScroll = container ? container.scrollTop : 0;
-      const totalScroll = scrollY + containerScroll;
-
-      if (totalScroll > 80) {
+      if ((window.scrollY || document.documentElement.scrollTop) > 80) {
         setIsOpen(false);
       }
     };
-
     window.addEventListener("scroll", handleScroll, { passive: true });
-
-    // Also listen on snap container
-    const container = document.querySelector('.overflow-y-auto.lg\\:overflow-hidden');
-    if (container) {
-      container.addEventListener("scroll", handleScroll, { passive: true });
-    }
-
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-      if (container) {
-        container.removeEventListener("scroll", handleScroll);
-      }
-    };
+    return () => window.removeEventListener("scroll", handleScroll);
   }, [isMobile, location.pathname]);
 
   // Track active section from scroll
