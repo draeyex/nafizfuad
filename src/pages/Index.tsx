@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import Navbar from "@/components/Navbar";
@@ -10,9 +10,86 @@ import Footer from "@/components/Footer";
 import ChatBot from "@/components/ChatBot";
 import LoadingScreen from "@/components/LoadingScreen";
 
+type ScrollController = {
+  scrollTo: (
+    target: HTMLElement,
+    options?: {
+      offset?: number;
+      duration?: number;
+      easing?: (t: number) => number;
+      lock?: boolean;
+      onComplete?: () => void;
+    }
+  ) => void;
+};
+
+type LenisWindow = Window & { __lenis?: ScrollController };
+
+const SECTION_TO_PATH: Record<string, string> = {
+  about: "/about",
+  projects: "/projects",
+  awards: "/awards",
+  contact: "/contact",
+};
+
+const PATH_TO_SECTION: Record<string, string> = {
+  "/about": "about",
+  "/projects": "projects",
+  "/awards": "awards",
+  "/contact": "contact",
+};
+
+const SECTION_IDS = Object.keys(SECTION_TO_PATH);
+const TRACKED_PATHS = new Set(["/", ...Object.values(SECTION_TO_PATH)]);
+const NAV_OFFSET = 64;
+const SNAP_DURATION = 0.78;
+
+const sectionEase = (t: number) => 1 - Math.pow(1 - t, 3);
+
+const getActiveSectionIndex = () => {
+  const probe = NAV_OFFSET + (window.innerHeight - NAV_OFFSET) * 0.32;
+  let closestIndex = 0;
+  let closestDistance = Infinity;
+
+  SECTION_IDS.forEach((id, index) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const distance = Math.abs(el.getBoundingClientRect().top - NAV_OFFSET - probe * 0.2);
+    if (distance < closestDistance) {
+      closestDistance = distance;
+      closestIndex = index;
+    }
+  });
+
+  return closestIndex;
+};
+
+const shouldLetScrollableChildHandle = (target: EventTarget | null, direction: number) => {
+  let el = target instanceof HTMLElement ? target : null;
+
+  while (el && el !== document.body) {
+    const style = window.getComputedStyle(el);
+    const canScroll = /(auto|scroll)/.test(style.overflowY) && el.scrollHeight > el.clientHeight + 4;
+
+    if (canScroll) {
+      const atTop = el.scrollTop <= 1;
+      const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 1;
+      if ((direction < 0 && !atTop) || (direction > 0 && !atBottom)) return true;
+    }
+
+    el = el.parentElement;
+  }
+
+  return false;
+};
+
 const Index = () => {
   const [loading, setLoading] = useState(true);
   const location = useLocation();
+  const isSectionScrolling = useRef(false);
+  const touchStartY = useRef(0);
+  const touchStartX = useRef(0);
+  const touchTriggered = useRef(false);
   const [livePath, setLivePath] = useState<string>(
     typeof window !== "undefined" ? window.location.pathname : location.pathname
   );
@@ -35,37 +112,118 @@ const Index = () => {
   // Scroll to section based on URL path (uses Lenis if available, else native)
   useEffect(() => {
     if (loading) return;
-    const pathToId: Record<string, string> = {
-      "/about": "about",
-      "/projects": "projects",
-      "/awards": "awards",
-      "/contact": "contact",
-    };
-    const id = pathToId[location.pathname];
+    const id = PATH_TO_SECTION[location.pathname];
     if (!id) return;
     const el = document.getElementById(id);
     if (!el) return;
-    const lenis = (window as any).__lenis;
-    setTimeout(() => {
+    requestAnimationFrame(() => {
+      const lenis = (window as LenisWindow).__lenis;
       if (lenis?.scrollTo) {
-        lenis.scrollTo(el, { offset: -64 });
+        lenis.scrollTo(el, { offset: -NAV_OFFSET, duration: SNAP_DURATION, easing: sectionEase });
       } else {
-        window.scrollTo({ top: el.offsetTop - 64, behavior: "smooth" });
+        window.scrollTo({ top: el.offsetTop - NAV_OFFSET, behavior: "smooth" });
       }
-    }, 100);
+    });
   }, [location.pathname, loading]);
+
+  // Single-input section transitions for wheel and touch gestures.
+  useEffect(() => {
+    if (loading) return;
+
+    const snapToSection = (index: number) => {
+      const clamped = Math.max(0, Math.min(index, SECTION_IDS.length - 1));
+      const id = SECTION_IDS[clamped];
+      const el = document.getElementById(id);
+      if (!el) return;
+
+      isSectionScrolling.current = true;
+      const finish = () => {
+        window.setTimeout(() => {
+          isSectionScrolling.current = false;
+          touchTriggered.current = false;
+        }, 80);
+      };
+
+      const lenis = (window as LenisWindow).__lenis;
+      if (lenis?.scrollTo) {
+        lenis.scrollTo(el, {
+          offset: -NAV_OFFSET,
+          duration: SNAP_DURATION,
+          easing: sectionEase,
+          lock: true,
+          onComplete: finish,
+        });
+      } else {
+        window.scrollTo({ top: el.offsetTop - NAV_OFFSET, behavior: "smooth" });
+        window.setTimeout(finish, SNAP_DURATION * 1000);
+      }
+
+      const nextPath = SECTION_TO_PATH[id];
+      if (window.location.pathname !== nextPath && TRACKED_PATHS.has(window.location.pathname)) {
+        window.history.replaceState(null, "", nextPath);
+        window.dispatchEvent(new Event("locationchange"));
+      }
+    };
+
+    const handleStep = (direction: number, target: EventTarget | null) => {
+      if (!TRACKED_PATHS.has(window.location.pathname)) return false;
+      if (shouldLetScrollableChildHandle(target, direction)) return false;
+
+      const currentIndex = getActiveSectionIndex();
+      const nextIndex = currentIndex + direction;
+      if (nextIndex < 0 || nextIndex >= SECTION_IDS.length) return false;
+
+      snapToSection(nextIndex);
+      return true;
+    };
+
+    const onWheel = (event: WheelEvent) => {
+      if (Math.abs(event.deltaX) > Math.abs(event.deltaY) || Math.abs(event.deltaY) < 8) return;
+      const direction = event.deltaY > 0 ? 1 : -1;
+
+      if (isSectionScrolling.current) {
+        event.preventDefault();
+        return;
+      }
+
+      if (handleStep(direction, event.target)) event.preventDefault();
+    };
+
+    const onTouchStart = (event: TouchEvent) => {
+      const touch = event.touches[0];
+      touchStartY.current = touch.clientY;
+      touchStartX.current = touch.clientX;
+      touchTriggered.current = false;
+    };
+
+    const onTouchMove = (event: TouchEvent) => {
+      const touch = event.touches[0];
+      const deltaY = touchStartY.current - touch.clientY;
+      const deltaX = touchStartX.current - touch.clientX;
+      if (Math.abs(deltaX) > Math.abs(deltaY) || Math.abs(deltaY) < 36) return;
+
+      event.preventDefault();
+      if (isSectionScrolling.current || touchTriggered.current) return;
+
+      touchTriggered.current = true;
+      const direction = deltaY > 0 ? 1 : -1;
+      if (!handleStep(direction, event.target)) touchTriggered.current = false;
+    };
+
+    window.addEventListener("wheel", onWheel, { passive: false });
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: false });
+
+    return () => {
+      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchmove", onTouchMove);
+    };
+  }, [loading]);
 
   // Update URL automatically as user scrolls between sections
   useEffect(() => {
     if (loading) return;
-    const sectionToPath: Record<string, string> = {
-      about: "/about",
-      projects: "/projects",
-      awards: "/awards",
-      contact: "/contact",
-    };
-    const sectionIds = Object.keys(sectionToPath);
-    const tracked = new Set(["/", "/about", "/projects", "/awards", "/contact"]);
 
     let ticking = false;
     const updateUrl = () => {
@@ -73,7 +231,7 @@ const Index = () => {
       const probe = window.innerHeight * 0.4;
 
       let activeId: string | null = null;
-      for (const id of sectionIds) {
+      for (const id of SECTION_IDS) {
         const el = document.getElementById(id);
         if (!el) continue;
         const rect = el.getBoundingClientRect();
@@ -84,9 +242,9 @@ const Index = () => {
       }
 
       if (activeId) {
-        const newPath = sectionToPath[activeId];
+        const newPath = SECTION_TO_PATH[activeId];
         const current = window.location.pathname;
-        if (current !== newPath && tracked.has(current)) {
+        if (current !== newPath && TRACKED_PATHS.has(current)) {
           window.history.replaceState(null, "", newPath);
           window.dispatchEvent(new Event("locationchange"));
         }
