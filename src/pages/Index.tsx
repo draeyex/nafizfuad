@@ -41,6 +41,10 @@ const PATH_TO_SECTION: Record<string, string> = {
 
 const SECTION_IDS = Object.keys(SECTION_TO_PATH);
 const TRACKED_PATHS = new Set(["/", ...Object.values(SECTION_TO_PATH)]);
+// Sections from which a single wheel/touch input snaps to the next section.
+// Other sections (projects, awards, contact) use native scroll so users can
+// freely browse their content without being yanked away.
+const SNAP_FROM_SECTIONS = new Set(["about"]);
 const NAV_OFFSET = 64;
 const SNAP_DURATION = 0.78;
 
@@ -170,8 +174,22 @@ const Index = () => {
       if (shouldLetScrollableChildHandle(target, direction)) return false;
 
       const currentIndex = getActiveSectionIndex();
+      const currentId = SECTION_IDS[currentIndex];
+      // Only snap when leaving an "intro-style" section forward.
+      // Backward scroll always allowed so users can return to About from anywhere.
+      if (direction > 0 && !SNAP_FROM_SECTIONS.has(currentId)) return false;
+
       const nextIndex = currentIndex + direction;
       if (nextIndex < 0 || nextIndex >= SECTION_IDS.length) return false;
+
+      // Only snap backward if we're near the top of the current section.
+      if (direction < 0) {
+        const el = document.getElementById(currentId);
+        if (el) {
+          const top = el.getBoundingClientRect().top - NAV_OFFSET;
+          if (top < -8) return false;
+        }
+      }
 
       snapToSection(nextIndex);
       return true;
