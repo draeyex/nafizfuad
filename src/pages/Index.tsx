@@ -10,6 +10,21 @@ import Footer from "@/components/Footer";
 import ChatBot from "@/components/ChatBot";
 import LoadingScreen from "@/components/LoadingScreen";
 
+type ScrollController = {
+  scrollTo: (
+    target: HTMLElement,
+    options?: {
+      offset?: number;
+      duration?: number;
+      easing?: (t: number) => number;
+      lock?: boolean;
+      onComplete?: () => void;
+    }
+  ) => void;
+};
+
+type LenisWindow = Window & { __lenis?: ScrollController };
+
 const SECTION_TO_PATH: Record<string, string> = {
   about: "/about",
   projects: "/projects",
@@ -102,7 +117,7 @@ const Index = () => {
     const el = document.getElementById(id);
     if (!el) return;
     requestAnimationFrame(() => {
-      const lenis = (window as any).__lenis;
+      const lenis = (window as LenisWindow).__lenis;
       if (lenis?.scrollTo) {
         lenis.scrollTo(el, { offset: -NAV_OFFSET, duration: SNAP_DURATION, easing: sectionEase });
       } else {
@@ -129,7 +144,7 @@ const Index = () => {
         }, 80);
       };
 
-      const lenis = (window as any).__lenis;
+      const lenis = (window as LenisWindow).__lenis;
       if (lenis?.scrollTo) {
         lenis.scrollTo(el, {
           offset: -NAV_OFFSET,
