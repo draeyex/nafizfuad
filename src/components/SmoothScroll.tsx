@@ -19,6 +19,11 @@ const SmoothScroll = () => {
       touchMultiplier: 1.2,
       smoothWheel: true,
       syncTouch: false,
+      overscroll: false,
+      virtualScroll: ({ event }) => {
+        const sectionRoutes = new Set(["/", "/about", "/projects", "/awards", "/contact"]);
+        return !sectionRoutes.has(window.location.pathname) || event.type !== "wheel";
+      },
     });
 
     // Expose for programmatic scrollTo (e.g. nav links, URL-driven jumps)
