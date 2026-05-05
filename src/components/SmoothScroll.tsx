@@ -24,7 +24,7 @@ const SmoothScroll = () => {
       overscroll: false,
       virtualScroll: ({ event }) => {
         const sectionRoutes = new Set(["/", "/about", "/projects", "/awards", "/contact"]);
-        return !sectionRoutes.has(window.location.pathname) || event.type !== "wheel";
+        return !sectionRoutes.has(window.location.pathname);
       },
     });
 
