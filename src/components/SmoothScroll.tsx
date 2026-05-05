@@ -1,6 +1,8 @@
 import { useEffect } from "react";
 import Lenis from "lenis";
 
+type LenisWindow = Window & { __lenis?: Lenis };
+
 /**
  * Global Lenis smooth scrolling on the window.
  * - Single rAF loop, cleaned up on unmount
@@ -27,7 +29,7 @@ const SmoothScroll = () => {
     });
 
     // Expose for programmatic scrollTo (e.g. nav links, URL-driven jumps)
-    (window as any).__lenis = lenis;
+    (window as LenisWindow).__lenis = lenis;
 
     let rafId = 0;
     const raf = (time: number) => {
@@ -39,7 +41,7 @@ const SmoothScroll = () => {
     return () => {
       cancelAnimationFrame(rafId);
       lenis.destroy();
-      delete (window as any).__lenis;
+      delete (window as LenisWindow).__lenis;
     };
   }, []);
 
