@@ -174,8 +174,22 @@ const Index = () => {
       if (shouldLetScrollableChildHandle(target, direction)) return false;
 
       const currentIndex = getActiveSectionIndex();
+      const currentId = SECTION_IDS[currentIndex];
+      // Only snap when leaving an "intro-style" section forward.
+      // Backward scroll always allowed so users can return to About from anywhere.
+      if (direction > 0 && !SNAP_FROM_SECTIONS.has(currentId)) return false;
+
       const nextIndex = currentIndex + direction;
       if (nextIndex < 0 || nextIndex >= SECTION_IDS.length) return false;
+
+      // Only snap backward if we're near the top of the current section.
+      if (direction < 0) {
+        const el = document.getElementById(currentId);
+        if (el) {
+          const top = el.getBoundingClientRect().top - NAV_OFFSET;
+          if (top < -8) return false;
+        }
+      }
 
       snapToSection(nextIndex);
       return true;
