@@ -58,9 +58,11 @@ const ProjectsSection = () => {
             {filtered.filter(p => p.image && !brokenImages.has(p.slug)).map((project, i) => (
               <motion.div key={project.slug} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
                 transition={{ duration: 0.5, delay: i * 0.06 }} className="group cursor-pointer" onClick={() => navigate(`/projects/${project.slug}`)}>
-                <div className="aspect-square overflow-hidden">
+                <div className="aspect-square overflow-hidden bg-muted/30" style={{ contentVisibility: "auto", containIntrinsicSize: "300px 300px" }}>
                   <img src={project.image} alt={`${project.title} — ${project.category} project in ${project.location}`}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy"
+                    width={600} height={600}
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    loading="lazy" decoding="async"
                     onError={() => setBrokenImages(prev => new Set(prev).add(project.slug))} />
                 </div>
                 <div className="pt-2 pb-1">
