@@ -294,9 +294,10 @@ const Index = () => {
       >
         <Navbar />
         <div className="pt-16">
-          <section id="about">
+          <section id="about" className="min-h-screen">
             <AboutSection />
           </section>
+          <div className="h-[10vh] bg-background" />
           <section id="projects">
             <ProjectsSection />
           </section>
