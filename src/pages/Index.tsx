@@ -44,7 +44,7 @@ const TRACKED_PATHS = new Set(["/", ...Object.values(SECTION_TO_PATH)]);
 // Sections from which a single wheel/touch input snaps to the next section.
 // Other sections (projects, awards, contact) use native scroll so users can
 // freely browse their content without being yanked away.
-const SNAP_FROM_SECTIONS = new Set(["about", "projects"]);
+const SNAP_FROM_SECTIONS = new Set(["about"]);
 const NAV_OFFSET = 64;
 const SNAP_DURATION = 0.78;
 
@@ -294,10 +294,9 @@ const Index = () => {
       >
         <Navbar />
         <div className="pt-16">
-          <section id="about" className="min-h-screen">
+          <section id="about">
             <AboutSection />
           </section>
-          <div className="h-[10vh] bg-background" />
           <section id="projects">
             <ProjectsSection />
           </section>
