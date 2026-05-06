@@ -54,7 +54,7 @@ const ProjectsSection = () => {
 
         <AnimatePresence mode="wait">
           <motion.div key={activeCategory} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.4 }}
-            className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            className="max-h-[70vh] overflow-y-auto overscroll-contain pr-2 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
             {filtered.filter(p => p.image && !brokenImages.has(p.slug)).map((project, i) => (
               <motion.div key={project.slug} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
                 transition={{ duration: 0.5, delay: i * 0.06 }} className="group cursor-pointer" onClick={() => navigate(`/projects/${project.slug}`)}>
