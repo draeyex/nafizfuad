@@ -41,9 +41,11 @@ const AwardsSection = () => {
           {allAwards.filter(a => a.image && !brokenImages.has(a.slug)).map((award, i) => (
             <motion.div key={award.slug} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
               transition={{ duration: 0.5, delay: i * 0.06 }} className="group cursor-pointer" onClick={() => navigate(`/awards/${award.slug}`)}>
-              <div className="aspect-square overflow-hidden">
+              <div className="aspect-square overflow-hidden bg-muted/30" style={{ contentVisibility: "auto", containIntrinsicSize: "300px 300px" }}>
                 <img src={award.image} alt={`${award.title} — ${award.organization}, ${award.year}`}
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy"
+                  width={600} height={600}
+                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  loading="lazy" decoding="async"
                   onError={() => setBrokenImages(prev => new Set(prev).add(award.slug))} />
               </div>
               <div className="pt-2 pb-1">
