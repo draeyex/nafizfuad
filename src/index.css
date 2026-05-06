@@ -95,6 +95,19 @@
     @apply bg-background text-foreground font-body antialiased;
   }
 
+  /* Hide scrollbar across browsers while keeping scroll functionality */
+  html {
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* IE/Edge */
+  }
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar,
+  *::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+    display: none;
+  }
+
   h1, h2, h3, h4, h5, h6 {
     @apply font-display;
   }
