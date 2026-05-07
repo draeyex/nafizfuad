@@ -54,25 +54,23 @@ const ProjectsSection = () => {
 
         <AnimatePresence mode="wait">
           <motion.div key={activeCategory} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.4 }}
-            className="projects-scroll max-h-[75vh] overflow-y-auto pr-3">
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-              {filtered.filter(p => p.image && !brokenImages.has(p.slug)).map((project, i) => (
-                <motion.div key={project.slug} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
-                  transition={{ duration: 0.5, delay: i * 0.06 }} className="group cursor-pointer" onClick={() => navigate(`/projects/${project.slug}`)}>
-                  <div className="aspect-square overflow-hidden bg-muted/30" style={{ contentVisibility: "auto", containIntrinsicSize: "300px 300px" }}>
-                    <img src={project.image} alt={`${project.title} — ${project.category} project in ${project.location}`}
-                      width={600} height={600}
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                      loading="lazy" decoding="async"
-                      onError={() => setBrokenImages(prev => new Set(prev).add(project.slug))} />
-                  </div>
-                  <div className="pt-2 pb-1">
-                    <h3 className="font-display text-sm font-medium text-foreground group-hover:text-accent transition-colors">{project.title}</h3>
-                    <p className="text-xs text-muted-foreground">{project.year}</p>
-                  </div>
-                </motion.div>
-              ))}
-            </div>
+            className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            {filtered.filter(p => p.image && !brokenImages.has(p.slug)).map((project, i) => (
+              <motion.div key={project.slug} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: i * 0.06 }} className="group cursor-pointer" onClick={() => navigate(`/projects/${project.slug}`)}>
+                <div className="aspect-square overflow-hidden bg-muted/30" style={{ contentVisibility: "auto", containIntrinsicSize: "300px 300px" }}>
+                  <img src={project.image} alt={`${project.title} — ${project.category} project in ${project.location}`}
+                    width={600} height={600}
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    loading="lazy" decoding="async"
+                    onError={() => setBrokenImages(prev => new Set(prev).add(project.slug))} />
+                </div>
+                <div className="pt-2 pb-1">
+                  <h3 className="font-display text-sm font-medium text-foreground group-hover:text-accent transition-colors">{project.title}</h3>
+                  <p className="text-xs text-muted-foreground">{project.year}</p>
+                </div>
+              </motion.div>
+            ))}
           </motion.div>
         </AnimatePresence>
       </div>
