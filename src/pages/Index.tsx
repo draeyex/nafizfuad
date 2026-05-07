@@ -141,12 +141,15 @@ const Index = () => {
       if (!el) return;
 
       isSectionScrolling.current = true;
+      let finished = false;
       const finish = () => {
-        window.setTimeout(() => {
-          isSectionScrolling.current = false;
-          touchTriggered.current = false;
-        }, 80);
+        if (finished) return;
+        finished = true;
+        isSectionScrolling.current = false;
+        touchTriggered.current = false;
       };
+      // Safety: always release the lock even if onComplete never fires
+      window.setTimeout(finish, SNAP_DURATION * 1000 + 200);
 
       const lenis = (window as LenisWindow).__lenis;
       if (lenis?.scrollTo) {
@@ -159,7 +162,6 @@ const Index = () => {
         });
       } else {
         window.scrollTo({ top: el.offsetTop - NAV_OFFSET, behavior: "smooth" });
-        window.setTimeout(finish, SNAP_DURATION * 1000);
       }
 
       const nextPath = SECTION_TO_PATH[id];
