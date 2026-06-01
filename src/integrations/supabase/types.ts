@@ -79,6 +79,7 @@ export type Database = {
           id: string
           image_alt: string
           image_grayscale: boolean
+          image_public_id: string | null
           image_url: string
           updated_at: string
         }
@@ -86,6 +87,7 @@ export type Database = {
           id?: string
           image_alt?: string
           image_grayscale?: boolean
+          image_public_id?: string | null
           image_url?: string
           updated_at?: string
         }
@@ -93,6 +95,7 @@ export type Database = {
           id?: string
           image_alt?: string
           image_grayscale?: boolean
+          image_public_id?: string | null
           image_url?: string
           updated_at?: string
         }
@@ -104,6 +107,7 @@ export type Database = {
           description: string
           gallery: Json | null
           id: string
+          image_public_id: string | null
           image_url: string | null
           organization: string
           position: number | null
@@ -116,6 +120,7 @@ export type Database = {
           description?: string
           gallery?: Json | null
           id?: string
+          image_public_id?: string | null
           image_url?: string | null
           organization?: string
           position?: number | null
@@ -128,6 +133,7 @@ export type Database = {
           description?: string
           gallery?: Json | null
           id?: string
+          image_public_id?: string | null
           image_url?: string | null
           organization?: string
           position?: number | null
@@ -188,6 +194,7 @@ export type Database = {
           created_at: string
           description: string
           id: string
+          image_public_id: string | null
           image_url: string | null
           location: string
           position: number | null
@@ -200,6 +207,7 @@ export type Database = {
           created_at?: string
           description?: string
           id?: string
+          image_public_id?: string | null
           image_url?: string | null
           location?: string
           position?: number | null
@@ -212,6 +220,7 @@ export type Database = {
           created_at?: string
           description?: string
           id?: string
+          image_public_id?: string | null
           image_url?: string | null
           location?: string
           position?: number | null
@@ -229,6 +238,7 @@ export type Database = {
           description: string
           gallery: Json | null
           id: string
+          image_public_id: string | null
           image_url: string | null
           location: string
           long_description: string | null
@@ -246,6 +256,7 @@ export type Database = {
           description?: string
           gallery?: Json | null
           id?: string
+          image_public_id?: string | null
           image_url?: string | null
           location?: string
           long_description?: string | null
@@ -263,6 +274,7 @@ export type Database = {
           description?: string
           gallery?: Json | null
           id?: string
+          image_public_id?: string | null
           image_url?: string | null
           location?: string
           long_description?: string | null
