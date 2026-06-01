@@ -8,6 +8,7 @@ import AdminChatBot from "@/components/AdminChatBot";
 import { projects as hardcodedProjects } from "@/data/projects";
 import { awards as hardcodedAwards } from "@/data/awards";
 import { photos as hardcodedPhotos } from "@/data/photos";
+import { uploadToCloudinary, deleteFromCloudinary } from "@/lib/cloudinary";
 
 type ContactMessage = {
   id: string; name: string; email: string; phone: string | null; message: string; created_at: string;
