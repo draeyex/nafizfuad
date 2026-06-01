@@ -52,6 +52,18 @@ serve(async (req) => {
 
     const { action, ...params } = await req.json();
 
+    // Server-side super-admin protection — these accounts cannot be deleted or have roles changed via API.
+    const SUPER_ADMINS = ["ar.nafizfuad@gmail.com", "draeyex@gmail.com"];
+    const isProtectedUser = async (user_id: string): Promise<boolean> => {
+      try {
+        const { data } = await adminClient.auth.admin.getUserById(user_id);
+        const email = data?.user?.email?.toLowerCase();
+        return !!email && SUPER_ADMINS.includes(email);
+      } catch {
+        return false;
+      }
+    };
+
     if (action === "list") {
       const { data: { users }, error } = await adminClient.auth.admin.listUsers();
       if (error) throw error;
@@ -99,7 +111,12 @@ serve(async (req) => {
         return new Response(JSON.stringify({ error: "user_id and role required" }), {
           status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
+      if (await isProtectedUser(user_id)) {
+        return new Response(JSON.stringify({ error: "Cannot modify a super-admin" }), {
+          status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
       }
+
       if (grant) {
         await adminClient.from("user_roles").upsert({
           user_id, role,
@@ -124,6 +141,11 @@ serve(async (req) => {
       if (user_id === caller.id) {
         return new Response(JSON.stringify({ error: "Cannot delete yourself" }), {
           status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      if (await isProtectedUser(user_id)) {
+        return new Response(JSON.stringify({ error: "Cannot delete a super-admin" }), {
+          status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
       await adminClient.from("user_roles").delete().eq("user_id", user_id);
