@@ -111,7 +111,12 @@ serve(async (req) => {
         return new Response(JSON.stringify({ error: "user_id and role required" }), {
           status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
+      if (await isProtectedUser(user_id)) {
+        return new Response(JSON.stringify({ error: "Cannot modify a super-admin" }), {
+          status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
       }
+
       if (grant) {
         await adminClient.from("user_roles").upsert({
           user_id, role,
@@ -136,6 +141,11 @@ serve(async (req) => {
       if (user_id === caller.id) {
         return new Response(JSON.stringify({ error: "Cannot delete yourself" }), {
           status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      if (await isProtectedUser(user_id)) {
+        return new Response(JSON.stringify({ error: "Cannot delete a super-admin" }), {
+          status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
       await adminClient.from("user_roles").delete().eq("user_id", user_id);
