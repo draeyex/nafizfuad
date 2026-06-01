@@ -34,7 +34,7 @@ const ProjectsSection = () => {
   const filtered = activeCategory === "All" ? allProjects : allProjects.filter((p) => p.category === activeCategory);
 
   return (
-    <section id="projects" className="py-24 lg:py-32 bg-secondary/40">
+    <section id="projects" className="py-24 lg:py-32">
       <div className="container mx-auto px-6 lg:px-12">
         <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.6 }}
           className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-16">
