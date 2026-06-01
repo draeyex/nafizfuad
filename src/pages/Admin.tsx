@@ -577,14 +577,18 @@ const Admin = () => {
     if (!e.target.files?.[0]) return;
     setUploading(true);
     const file = e.target.files[0];
-    const url = await uploadImage(file, "about-images", `portrait-${Date.now()}.${file.name.split(".").pop()}`);
-    if (url) setAboutMeta({ ...aboutMeta, image_url: url });
+    const res = await uploadImage(file, "about");
+    if (res) {
+      if (aboutMeta.image_public_id) deleteFromCloudinary([aboutMeta.image_public_id]);
+      setAboutMeta({ ...aboutMeta, image_url: res.url, image_public_id: res.public_id });
+    }
     setUploading(false);
   };
   const saveAboutMeta = async () => {
     setAboutSaving(true);
     const payload = {
       image_url: aboutMeta.image_url || "",
+      image_public_id: aboutMeta.image_public_id || null,
       image_alt: aboutMeta.image_alt || "Portrait",
       image_grayscale: aboutMeta.image_grayscale,
     };
