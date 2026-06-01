@@ -60,7 +60,7 @@ const ProjectsSection = () => {
               <motion.div key={project.slug} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
                 transition={{ duration: 0.5, delay: i * 0.06 }} className="group cursor-pointer" onClick={() => navigate(`/projects/${project.slug}`)}>
                 <div className="aspect-square overflow-hidden bg-muted/30" style={{ contentVisibility: "auto", containIntrinsicSize: "300px 300px" }}>
-                  <img src={project.image} alt={`${project.title} — ${project.category} project in ${project.location}`}
+                  <img src={optimizeCloudinaryUrl(project.image, 800)} alt={`${project.title} — ${project.category} project in ${project.location}`}
                     width={600} height={600}
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                     loading="lazy" decoding="async"

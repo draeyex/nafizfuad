@@ -43,7 +43,7 @@ const AwardsSection = () => {
             <motion.div key={award.slug} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
               transition={{ duration: 0.5, delay: i * 0.06 }} className="group cursor-pointer" onClick={() => navigate(`/awards/${award.slug}`)}>
               <div className="aspect-square overflow-hidden bg-muted/30" style={{ contentVisibility: "auto", containIntrinsicSize: "300px 300px" }}>
-                <img src={award.image} alt={`${award.title} — ${award.organization}, ${award.year}`}
+                <img src={optimizeCloudinaryUrl(award.image, 800)} alt={`${award.title} — ${award.organization}, ${award.year}`}
                   width={600} height={600}
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                   loading="lazy" decoding="async"
