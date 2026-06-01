@@ -975,7 +975,7 @@ const Admin = () => {
                 {editingProject.gallery.map((g, i) => (
                   <div key={i} className="relative group">
                     <img src={g.src} alt={g.caption || `Gallery ${i + 1}`} className="w-24 h-20 object-cover rounded" />
-                    <button onClick={() => setEditingProject({ ...editingProject, gallery: editingProject.gallery.filter((_, j) => j !== i) })}
+                    <button onClick={() => { if (g.public_id) deleteFromCloudinary([g.public_id]); setEditingProject({ ...editingProject, gallery: editingProject.gallery.filter((_, j) => j !== i) }); }}
                       className="absolute top-0.5 right-0.5 p-0.5 bg-destructive text-destructive-foreground rounded-full opacity-0 group-hover:opacity-100 transition-opacity"><X size={10} /></button>
                     <input value={g.caption} onChange={(e) => { const u = [...editingProject.gallery]; u[i] = { ...u[i], caption: e.target.value }; setEditingProject({ ...editingProject, gallery: u }); }}
                       placeholder="Caption" className="w-24 text-xs mt-1 px-1 py-0.5 bg-transparent border-b border-border focus:outline-none" />
@@ -1074,7 +1074,7 @@ const Admin = () => {
                 {editingAward.gallery.map((g, i) => (
                   <div key={i} className="relative group">
                     <img src={g.src} alt={g.caption || `Gallery ${i + 1}`} className="w-24 h-20 object-cover rounded" />
-                    <button onClick={() => setEditingAward({ ...editingAward, gallery: editingAward.gallery.filter((_, j) => j !== i) })}
+                    <button onClick={() => { if (g.public_id) deleteFromCloudinary([g.public_id]); setEditingAward({ ...editingAward, gallery: editingAward.gallery.filter((_, j) => j !== i) }); }}
                       className="absolute top-0.5 right-0.5 p-0.5 bg-destructive text-destructive-foreground rounded-full opacity-0 group-hover:opacity-100 transition-opacity"><X size={10} /></button>
                     <input value={g.caption} onChange={(e) => { const u = [...editingAward.gallery]; u[i] = { ...u[i], caption: e.target.value }; setEditingAward({ ...editingAward, gallery: u }); }}
                       placeholder="Caption" className="w-24 text-xs mt-1 px-1 py-0.5 bg-transparent border-b border-border focus:outline-none" />
