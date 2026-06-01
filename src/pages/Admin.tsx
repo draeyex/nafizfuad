@@ -8,25 +8,29 @@ import AdminChatBot from "@/components/AdminChatBot";
 import { projects as hardcodedProjects } from "@/data/projects";
 import { awards as hardcodedAwards } from "@/data/awards";
 import { photos as hardcodedPhotos } from "@/data/photos";
+import { uploadToCloudinary, deleteFromCloudinary } from "@/lib/cloudinary";
 
 type ContactMessage = {
   id: string; name: string; email: string; phone: string | null; message: string; created_at: string;
 };
 type Credit = { label: string; value: string };
-type GalleryItem = { src: string; caption: string };
+type GalleryItem = { src: string; caption: string; public_id?: string };
 
 type DbProject = {
   id: string; title: string; slug: string; description: string; long_description: string | null;
   location: string; year: string; status: string | null; category: string; size: string | null;
-  image_url: string | null; gallery: GalleryItem[]; credits: Credit[]; created_at: string; position: number;
+  image_url: string | null; image_public_id?: string | null;
+  gallery: GalleryItem[]; credits: Credit[]; created_at: string; position: number;
 };
 type DbAward = {
   id: string; title: string; slug: string; organization: string; year: string;
-  description: string; image_url: string | null; gallery: GalleryItem[]; created_at: string; position: number;
+  description: string; image_url: string | null; image_public_id?: string | null;
+  gallery: GalleryItem[]; created_at: string; position: number;
 };
 type DbPhoto = {
   id: string; title: string; slug: string; location: string; year: string;
-  camera: string; image_url: string | null; description: string; created_at: string; position: number;
+  camera: string; image_url: string | null; image_public_id?: string | null;
+  description: string; created_at: string; position: number;
 };
 type ManagedUser = {
   id: string; email: string; created_at: string; last_sign_in_at: string | null; roles: string[];
@@ -36,13 +40,16 @@ const SUPER_ADMINS = ["ar.nafizfuad@gmail.com", "draeyex@gmail.com"];
 
 const emptyProject = {
   title: "", slug: "", description: "", long_description: "", location: "", year: "",
-  status: "", category: "", size: "", image_url: "", gallery: [] as GalleryItem[], credits: [] as Credit[], position: 0,
+  status: "", category: "", size: "", image_url: "", image_public_id: "",
+  gallery: [] as GalleryItem[], credits: [] as Credit[], position: 0,
 };
 const emptyAward = {
-  title: "", slug: "", organization: "", year: "", description: "", image_url: "", gallery: [] as GalleryItem[], position: 0,
+  title: "", slug: "", organization: "", year: "", description: "",
+  image_url: "", image_public_id: "", gallery: [] as GalleryItem[], position: 0,
 };
 const emptyPhoto = {
-  title: "", slug: "", location: "", year: "", camera: "", image_url: "", description: "", position: 0,
+  title: "", slug: "", location: "", year: "", camera: "",
+  image_url: "", image_public_id: "", description: "", position: 0,
 };
 
 function toSlug(title: string): string {
@@ -69,7 +76,7 @@ type AboutBlock = {
   italic: boolean;
   position: number;
 };
-type AboutMeta = { id?: string; image_url: string; image_alt: string; image_grayscale: boolean };
+type AboutMeta = { id?: string; image_url: string; image_public_id?: string; image_alt: string; image_grayscale: boolean };
 
 const FONT_FAMILIES = ["sans", "display", "body", "hero", "serif", "mono"];
 const FONT_SIZES = ["text-xs","text-sm","text-base","text-lg","text-xl","text-2xl","text-3xl","text-4xl","text-5xl","text-6xl"];
@@ -267,11 +274,14 @@ const Admin = () => {
 
   const handleLogout = async () => { await supabase.auth.signOut(); navigate("/login"); };
 
-  // Shared upload helper
-  const uploadImage = async (file: File, bucket: string, path: string): Promise<string | null> => {
-    const { error } = await supabase.storage.from(bucket).upload(path, file, { upsert: true });
-    if (error) { toast({ title: "Upload failed: " + error.message, variant: "destructive" }); return null; }
-    return supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl;
+  // Shared Cloudinary upload helper. Returns { url, public_id } or null on failure.
+  const uploadImage = async (file: File, folder: string): Promise<{ url: string; public_id: string } | null> => {
+    try {
+      return await uploadToCloudinary(file, folder);
+    } catch (e: any) {
+      toast({ title: "Upload failed: " + (e?.message || "Unknown error"), variant: "destructive" });
+      return null;
+    }
   };
 
   // ===== MESSAGES =====
@@ -293,14 +303,20 @@ const Admin = () => {
     const slug = editingProject.slug || toSlug(editingProject.title) || `upload-${Date.now()}`;
     if (type === "main") {
       const file = e.target.files[0];
-      const url = await uploadImage(file, "project-images", `${slug}/main-${Date.now()}.${file.name.split(".").pop()}`);
-      if (url) setEditingProject({ ...editingProject, image_url: url });
+      const res = await uploadImage(file, `projects/${slug}`);
+      if (res) {
+        // Replace: delete previous Cloudinary asset if any.
+        if (editingProject.image_public_id) {
+          deleteFromCloudinary([editingProject.image_public_id]);
+        }
+        setEditingProject({ ...editingProject, image_url: res.url, image_public_id: res.public_id });
+      }
     } else {
       const newItems: GalleryItem[] = [];
       for (let i = 0; i < e.target.files.length; i++) {
         const file = e.target.files[i];
-        const url = await uploadImage(file, "project-images", `${slug}/gallery-${Date.now()}-${i}.${file.name.split(".").pop()}`);
-        if (url) newItems.push({ src: url, caption: "" });
+        const res = await uploadImage(file, `projects/${slug}/gallery`);
+        if (res) newItems.push({ src: res.url, caption: "", public_id: res.public_id });
       }
       setEditingProject({ ...editingProject, gallery: [...editingProject.gallery, ...newItems] });
     }
@@ -314,7 +330,9 @@ const Admin = () => {
       title: editingProject.title, slug, description: editingProject.description,
       long_description: editingProject.long_description, location: editingProject.location,
       year: editingProject.year, status: editingProject.status || null, category: editingProject.category,
-      size: editingProject.size || null, image_url: editingProject.image_url || null,
+      size: editingProject.size || null,
+      image_url: editingProject.image_url || null,
+      image_public_id: editingProject.image_public_id || null,
       gallery: JSON.parse(JSON.stringify(editingProject.gallery)),
       credits: JSON.parse(JSON.stringify(editingProject.credits)),
       position: editingProject.position || 0,
@@ -336,6 +354,9 @@ const Admin = () => {
       open: true, name: p.title,
       onConfirm: async () => {
         await supabase.from("projects").delete().eq("id", p.id);
+        // Best-effort: delete all Cloudinary assets owned by this record.
+        const ids = [p.image_public_id, ...((p.gallery || []).map((g) => g.public_id))].filter(Boolean) as string[];
+        if (ids.length) deleteFromCloudinary(ids);
         setProjects((prev) => prev.filter((x) => x.id !== p.id));
         toast({ title: "Project deleted" });
         setDeleteDialog({ open: false, name: "", onConfirm: () => {} });
@@ -350,14 +371,17 @@ const Admin = () => {
     const slug = editingAward.slug || toSlug(editingAward.title) || `upload-${Date.now()}`;
     if (type === "main") {
       const file = e.target.files[0];
-      const url = await uploadImage(file, "award-images", `${slug}/main-${Date.now()}.${file.name.split(".").pop()}`);
-      if (url) setEditingAward({ ...editingAward, image_url: url });
+      const res = await uploadImage(file, `awards/${slug}`);
+      if (res) {
+        if (editingAward.image_public_id) deleteFromCloudinary([editingAward.image_public_id]);
+        setEditingAward({ ...editingAward, image_url: res.url, image_public_id: res.public_id });
+      }
     } else {
       const newItems: GalleryItem[] = [];
       for (let i = 0; i < e.target.files.length; i++) {
         const file = e.target.files[i];
-        const url = await uploadImage(file, "award-images", `${slug}/gallery-${Date.now()}-${i}.${file.name.split(".").pop()}`);
-        if (url) newItems.push({ src: url, caption: "" });
+        const res = await uploadImage(file, `awards/${slug}/gallery`);
+        if (res) newItems.push({ src: res.url, caption: "", public_id: res.public_id });
       }
       setEditingAward({ ...editingAward, gallery: [...editingAward.gallery, ...newItems] });
     }
@@ -371,6 +395,7 @@ const Admin = () => {
       title: editingAward.title, slug, organization: editingAward.organization,
       year: editingAward.year, description: editingAward.description,
       image_url: editingAward.image_url || null,
+      image_public_id: editingAward.image_public_id || null,
       gallery: JSON.parse(JSON.stringify(editingAward.gallery)),
       position: editingAward.position || 0,
     };
@@ -391,6 +416,8 @@ const Admin = () => {
       open: true, name: a.title,
       onConfirm: async () => {
         await supabase.from("awards").delete().eq("id", a.id);
+        const ids = [a.image_public_id, ...((a.gallery || []).map((g) => g.public_id))].filter(Boolean) as string[];
+        if (ids.length) deleteFromCloudinary(ids);
         setAwards((prev) => prev.filter((x) => x.id !== a.id));
         toast({ title: "Award deleted" });
         setDeleteDialog({ open: false, name: "", onConfirm: () => {} });
@@ -404,8 +431,11 @@ const Admin = () => {
     setUploading(true);
     const slug = editingPhoto.slug || toSlug(editingPhoto.title) || `upload-${Date.now()}`;
     const file = e.target.files[0];
-    const url = await uploadImage(file, "photo-images", `${slug}/main-${Date.now()}.${file.name.split(".").pop()}`);
-    if (url) setEditingPhoto({ ...editingPhoto, image_url: url });
+    const res = await uploadImage(file, `photography/${slug}`);
+    if (res) {
+      if (editingPhoto.image_public_id) deleteFromCloudinary([editingPhoto.image_public_id]);
+      setEditingPhoto({ ...editingPhoto, image_url: res.url, image_public_id: res.public_id });
+    }
     setUploading(false);
   };
 
@@ -415,7 +445,9 @@ const Admin = () => {
     const payload = {
       title: editingPhoto.title, slug, location: editingPhoto.location,
       year: editingPhoto.year, camera: editingPhoto.camera,
-      image_url: editingPhoto.image_url || null, description: editingPhoto.description,
+      image_url: editingPhoto.image_url || null,
+      image_public_id: editingPhoto.image_public_id || null,
+      description: editingPhoto.description,
       position: editingPhoto.position || 0,
     };
     if (editingPhotoId) {
@@ -435,6 +467,7 @@ const Admin = () => {
       open: true, name: p.title,
       onConfirm: async () => {
         await supabase.from("photography").delete().eq("id", p.id);
+        if (p.image_public_id) deleteFromCloudinary([p.image_public_id]);
         setPhotos((prev) => prev.filter((x) => x.id !== p.id));
         toast({ title: "Photo deleted" });
         setDeleteDialog({ open: false, name: "", onConfirm: () => {} });
@@ -544,14 +577,18 @@ const Admin = () => {
     if (!e.target.files?.[0]) return;
     setUploading(true);
     const file = e.target.files[0];
-    const url = await uploadImage(file, "about-images", `portrait-${Date.now()}.${file.name.split(".").pop()}`);
-    if (url) setAboutMeta({ ...aboutMeta, image_url: url });
+    const res = await uploadImage(file, "about");
+    if (res) {
+      if (aboutMeta.image_public_id) deleteFromCloudinary([aboutMeta.image_public_id]);
+      setAboutMeta({ ...aboutMeta, image_url: res.url, image_public_id: res.public_id });
+    }
     setUploading(false);
   };
   const saveAboutMeta = async () => {
     setAboutSaving(true);
     const payload = {
       image_url: aboutMeta.image_url || "",
+      image_public_id: aboutMeta.image_public_id || null,
       image_alt: aboutMeta.image_alt || "Portrait",
       image_grayscale: aboutMeta.image_grayscale,
     };
@@ -880,7 +917,7 @@ const Admin = () => {
                       <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{p.description}</p>
                     </div>
                     <div className="flex gap-1 shrink-0">
-                      <button onClick={() => { setEditingProject({ ...p, long_description: p.long_description || "", status: p.status || "", size: p.size || "", image_url: p.image_url || "", gallery: p.gallery || [], credits: p.credits || [], position: p.position || 0 }); setEditingProjectId(p.id); }}
+                      <button onClick={() => { setEditingProject({ ...p, long_description: p.long_description || "", status: p.status || "", size: p.size || "", image_url: p.image_url || "", image_public_id: p.image_public_id || "", gallery: p.gallery || [], credits: p.credits || [], position: p.position || 0 }); setEditingProjectId(p.id); }}
                         className="p-2 text-muted-foreground hover:text-foreground transition-colors"><Edit2 size={14} /></button>
                       <button onClick={() => confirmDeleteProject(p)} className="p-2 text-muted-foreground hover:text-destructive transition-colors"><Trash2 size={14} /></button>
                     </div>
@@ -938,7 +975,7 @@ const Admin = () => {
                 {editingProject.gallery.map((g, i) => (
                   <div key={i} className="relative group">
                     <img src={g.src} alt={g.caption || `Gallery ${i + 1}`} className="w-24 h-20 object-cover rounded" />
-                    <button onClick={() => setEditingProject({ ...editingProject, gallery: editingProject.gallery.filter((_, j) => j !== i) })}
+                    <button onClick={() => { if (g.public_id) deleteFromCloudinary([g.public_id]); setEditingProject({ ...editingProject, gallery: editingProject.gallery.filter((_, j) => j !== i) }); }}
                       className="absolute top-0.5 right-0.5 p-0.5 bg-destructive text-destructive-foreground rounded-full opacity-0 group-hover:opacity-100 transition-opacity"><X size={10} /></button>
                     <input value={g.caption} onChange={(e) => { const u = [...editingProject.gallery]; u[i] = { ...u[i], caption: e.target.value }; setEditingProject({ ...editingProject, gallery: u }); }}
                       placeholder="Caption" className="w-24 text-xs mt-1 px-1 py-0.5 bg-transparent border-b border-border focus:outline-none" />
@@ -998,7 +1035,7 @@ const Admin = () => {
                       <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{a.description}</p>
                     </div>
                     <div className="flex gap-1 shrink-0">
-                      <button onClick={() => { setEditingAward({ ...a, image_url: a.image_url || "", gallery: a.gallery || [], position: a.position || 0 }); setEditingAwardId(a.id); }}
+                      <button onClick={() => { setEditingAward({ ...a, image_url: a.image_url || "", image_public_id: a.image_public_id || "", gallery: a.gallery || [], position: a.position || 0 }); setEditingAwardId(a.id); }}
                         className="p-2 text-muted-foreground hover:text-foreground transition-colors"><Edit2 size={14} /></button>
                       <button onClick={() => confirmDeleteAward(a)} className="p-2 text-muted-foreground hover:text-destructive transition-colors"><Trash2 size={14} /></button>
                     </div>
@@ -1037,7 +1074,7 @@ const Admin = () => {
                 {editingAward.gallery.map((g, i) => (
                   <div key={i} className="relative group">
                     <img src={g.src} alt={g.caption || `Gallery ${i + 1}`} className="w-24 h-20 object-cover rounded" />
-                    <button onClick={() => setEditingAward({ ...editingAward, gallery: editingAward.gallery.filter((_, j) => j !== i) })}
+                    <button onClick={() => { if (g.public_id) deleteFromCloudinary([g.public_id]); setEditingAward({ ...editingAward, gallery: editingAward.gallery.filter((_, j) => j !== i) }); }}
                       className="absolute top-0.5 right-0.5 p-0.5 bg-destructive text-destructive-foreground rounded-full opacity-0 group-hover:opacity-100 transition-opacity"><X size={10} /></button>
                     <input value={g.caption} onChange={(e) => { const u = [...editingAward.gallery]; u[i] = { ...u[i], caption: e.target.value }; setEditingAward({ ...editingAward, gallery: u }); }}
                       placeholder="Caption" className="w-24 text-xs mt-1 px-1 py-0.5 bg-transparent border-b border-border focus:outline-none" />
@@ -1082,7 +1119,7 @@ const Admin = () => {
                       <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{p.description}</p>
                     </div>
                     <div className="flex gap-1 shrink-0">
-                      <button onClick={() => { setEditingPhoto({ ...p, image_url: p.image_url || "", position: p.position || 0 }); setEditingPhotoId(p.id); }}
+                      <button onClick={() => { setEditingPhoto({ ...p, image_url: p.image_url || "", image_public_id: p.image_public_id || "", position: p.position || 0 }); setEditingPhotoId(p.id); }}
                         className="p-2 text-muted-foreground hover:text-foreground transition-colors"><Edit2 size={14} /></button>
                       <button onClick={() => confirmDeletePhoto(p)} className="p-2 text-muted-foreground hover:text-destructive transition-colors"><Trash2 size={14} /></button>
                     </div>

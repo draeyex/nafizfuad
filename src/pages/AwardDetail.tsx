@@ -1,4 +1,5 @@
 import { useParams, useNavigate } from "react-router-dom";
+import { optimizeCloudinaryUrl } from "@/lib/cloudinary";
 import { motion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
 import { getAwardBySlug } from "@/data/awards";
@@ -66,7 +67,7 @@ const AwardDetail = () => {
           {award.image && (
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}
               className="mb-12 overflow-hidden bg-muted cursor-pointer" onClick={() => setLightboxIndex(0)}>
-              <img src={award.image} alt={`${award.title} — ${award.organization} award, ${award.year}`} className="w-full h-auto object-cover" />
+              <img src={optimizeCloudinaryUrl(award.image, 1600)} alt={`${award.title} — ${award.organization} award, ${award.year}`} className="w-full h-auto object-cover" />
             </motion.div>
           )}
 
@@ -84,7 +85,7 @@ const AwardDetail = () => {
               <motion.figure key={j} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }}
                 transition={{ duration: 0.6, delay: j * 0.06 }} className="cursor-pointer" onClick={() => setLightboxIndex(j)}>
                 <div className="overflow-hidden bg-muted">
-                  <img src={img.src} alt={`${award.title} — ${img.caption}`} className="w-full h-auto object-cover" loading="lazy" />
+                  <img src={optimizeCloudinaryUrl(img.src, 1600)} alt={`${award.title} — ${img.caption}`} className="w-full h-auto object-cover" loading="lazy" />
                 </div>
                 <figcaption className="mt-2 text-xs text-muted-foreground">{img.caption}</figcaption>
               </motion.figure>

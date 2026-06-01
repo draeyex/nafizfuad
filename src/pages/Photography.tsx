@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { photos as hardcodedPhotos } from "@/data/photos";
+import { optimizeCloudinaryUrl } from "@/lib/cloudinary";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
@@ -50,7 +51,7 @@ const Photography = () => {
                 <motion.div key={photo.slug} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
                   transition={{ duration: 0.5, delay: i * 0.06 }} className="group cursor-pointer" onClick={() => navigate(`/photography/${photo.slug}`)}>
                   <div className="aspect-square overflow-hidden">
-                    <img src={photo.image} alt={photo.title}
+                    <img src={optimizeCloudinaryUrl(photo.image, 800)} alt={photo.title}
                       className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy"
                       onError={() => handleImageError(photo.slug)} />
                   </div>

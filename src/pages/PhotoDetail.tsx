@@ -1,4 +1,5 @@
 import { useParams, useNavigate } from "react-router-dom";
+import { optimizeCloudinaryUrl } from "@/lib/cloudinary";
 import { motion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
 import { getPhotoBySlug } from "@/data/photos";
@@ -64,7 +65,7 @@ const PhotoDetail = () => {
           {photo.image && (
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}
               className="mb-12 overflow-hidden bg-muted cursor-pointer" onClick={() => setLightboxOpen(true)}>
-              <img src={photo.image} alt={`${photo.title} — photographed in ${photo.location}, ${photo.year} with ${photo.camera}`} className="w-full h-auto object-cover" />
+              <img src={optimizeCloudinaryUrl(photo.image, 1600)} alt={`${photo.title} — photographed in ${photo.location}, ${photo.year} with ${photo.camera}`} className="w-full h-auto object-cover" />
             </motion.div>
           )}
 

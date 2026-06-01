@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { ArrowRight, ChevronDown, Facebook, Instagram } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { optimizeCloudinaryUrl } from "@/lib/cloudinary";
 import nafizAbout from "@/assets/nafiz-about.jpg";
 
 type AboutBlock = {
@@ -87,7 +88,7 @@ const AboutSection = () => {
             <div className="flex flex-col items-center w-full max-w-[280px]">
               <div className="aspect-[3/4] w-full overflow-hidden">
                 <img
-                  src={imgSrc}
+                  src={optimizeCloudinaryUrl(imgSrc, 600)}
                   alt={meta.image_alt}
                   className={`w-full h-full object-cover ${meta.image_grayscale ? "grayscale" : ""}`}
                 />
