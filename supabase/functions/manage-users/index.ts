@@ -52,6 +52,18 @@ serve(async (req) => {
 
     const { action, ...params } = await req.json();
 
+    // Server-side super-admin protection — these accounts cannot be deleted or have roles changed via API.
+    const SUPER_ADMINS = ["ar.nafizfuad@gmail.com", "draeyex@gmail.com"];
+    const isProtectedUser = async (user_id: string): Promise<boolean> => {
+      try {
+        const { data } = await adminClient.auth.admin.getUserById(user_id);
+        const email = data?.user?.email?.toLowerCase();
+        return !!email && SUPER_ADMINS.includes(email);
+      } catch {
+        return false;
+      }
+    };
+
     if (action === "list") {
       const { data: { users }, error } = await adminClient.auth.admin.listUsers();
       if (error) throw error;
