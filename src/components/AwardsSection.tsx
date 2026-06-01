@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { awards as hardcodedAwards } from "@/data/awards";
+import { optimizeCloudinaryUrl } from "@/lib/cloudinary";
 
 type DbAward = {
   id: string; title: string; slug: string; organization: string; year: string;

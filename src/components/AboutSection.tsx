@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { ArrowRight, ChevronDown, Facebook, Instagram } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { optimizeCloudinaryUrl } from "@/lib/cloudinary";
 import nafizAbout from "@/assets/nafiz-about.jpg";
 
 type AboutBlock = {

@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { projects as hardcodedProjects } from "@/data/projects";
+import { optimizeCloudinaryUrl } from "@/lib/cloudinary";
 
 type DbProject = {
   id: string; title: string; slug: string; description: string; location: string;
