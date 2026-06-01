@@ -1,4 +1,5 @@
 import { useParams, useNavigate } from "react-router-dom";
+import { optimizeCloudinaryUrl } from "@/lib/cloudinary";
 import { motion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
 import { getProjectBySlug } from "@/data/projects";
@@ -86,7 +87,7 @@ const ProjectDetail = () => {
           {project.image && (
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}
               className="mb-12 overflow-hidden bg-muted cursor-pointer" onClick={() => setLightboxIndex(0)}>
-              <img src={project.image} alt={`${project.title} — ${project.category} architecture project in ${project.location}`} className="w-full h-auto object-cover" />
+              <img src={optimizeCloudinaryUrl(project.image, 1600)} alt={`${project.title} — ${project.category} architecture project in ${project.location}`} className="w-full h-auto object-cover" />
             </motion.div>
           )}
 
@@ -118,7 +119,7 @@ const ProjectDetail = () => {
               <motion.figure key={i} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }}
                 transition={{ duration: 0.6, delay: i * 0.06 }} className="cursor-pointer" onClick={() => setLightboxIndex(i + 1)}>
                 <div className="overflow-hidden bg-muted">
-                  <img src={item.src} alt={item.caption || `${project.title} gallery image ${i + 1}`} className="w-full h-auto object-cover" loading={i > 1 ? "lazy" : "eager"} />
+                  <img src={optimizeCloudinaryUrl(item.src, 1600)} alt={item.caption || `${project.title} gallery image ${i + 1}`} className="w-full h-auto object-cover" loading={i > 1 ? "lazy" : "eager"} />
                 </div>
                 {item.caption && <figcaption className="mt-3 mb-8 text-sm text-muted-foreground tracking-wide">{item.caption}</figcaption>}
               </motion.figure>
