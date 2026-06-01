@@ -76,7 +76,7 @@ type AboutBlock = {
   italic: boolean;
   position: number;
 };
-type AboutMeta = { id?: string; image_url: string; image_alt: string; image_grayscale: boolean };
+type AboutMeta = { id?: string; image_url: string; image_public_id?: string; image_alt: string; image_grayscale: boolean };
 
 const FONT_FAMILIES = ["sans", "display", "body", "hero", "serif", "mono"];
 const FONT_SIZES = ["text-xs","text-sm","text-base","text-lg","text-xl","text-2xl","text-3xl","text-4xl","text-5xl","text-6xl"];
@@ -274,11 +274,14 @@ const Admin = () => {
 
   const handleLogout = async () => { await supabase.auth.signOut(); navigate("/login"); };
 
-  // Shared upload helper
-  const uploadImage = async (file: File, bucket: string, path: string): Promise<string | null> => {
-    const { error } = await supabase.storage.from(bucket).upload(path, file, { upsert: true });
-    if (error) { toast({ title: "Upload failed: " + error.message, variant: "destructive" }); return null; }
-    return supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl;
+  // Shared Cloudinary upload helper. Returns { url, public_id } or null on failure.
+  const uploadImage = async (file: File, folder: string): Promise<{ url: string; public_id: string } | null> => {
+    try {
+      return await uploadToCloudinary(file, folder);
+    } catch (e: any) {
+      toast({ title: "Upload failed: " + (e?.message || "Unknown error"), variant: "destructive" });
+      return null;
+    }
   };
 
   // ===== MESSAGES =====
@@ -300,14 +303,20 @@ const Admin = () => {
     const slug = editingProject.slug || toSlug(editingProject.title) || `upload-${Date.now()}`;
     if (type === "main") {
       const file = e.target.files[0];
-      const url = await uploadImage(file, "project-images", `${slug}/main-${Date.now()}.${file.name.split(".").pop()}`);
-      if (url) setEditingProject({ ...editingProject, image_url: url });
+      const res = await uploadImage(file, `projects/${slug}`);
+      if (res) {
+        // Replace: delete previous Cloudinary asset if any.
+        if (editingProject.image_public_id) {
+          deleteFromCloudinary([editingProject.image_public_id]);
+        }
+        setEditingProject({ ...editingProject, image_url: res.url, image_public_id: res.public_id });
+      }
     } else {
       const newItems: GalleryItem[] = [];
       for (let i = 0; i < e.target.files.length; i++) {
         const file = e.target.files[i];
-        const url = await uploadImage(file, "project-images", `${slug}/gallery-${Date.now()}-${i}.${file.name.split(".").pop()}`);
-        if (url) newItems.push({ src: url, caption: "" });
+        const res = await uploadImage(file, `projects/${slug}/gallery`);
+        if (res) newItems.push({ src: res.url, caption: "", public_id: res.public_id });
       }
       setEditingProject({ ...editingProject, gallery: [...editingProject.gallery, ...newItems] });
     }
@@ -321,7 +330,9 @@ const Admin = () => {
       title: editingProject.title, slug, description: editingProject.description,
       long_description: editingProject.long_description, location: editingProject.location,
       year: editingProject.year, status: editingProject.status || null, category: editingProject.category,
-      size: editingProject.size || null, image_url: editingProject.image_url || null,
+      size: editingProject.size || null,
+      image_url: editingProject.image_url || null,
+      image_public_id: editingProject.image_public_id || null,
       gallery: JSON.parse(JSON.stringify(editingProject.gallery)),
       credits: JSON.parse(JSON.stringify(editingProject.credits)),
       position: editingProject.position || 0,
@@ -343,6 +354,9 @@ const Admin = () => {
       open: true, name: p.title,
       onConfirm: async () => {
         await supabase.from("projects").delete().eq("id", p.id);
+        // Best-effort: delete all Cloudinary assets owned by this record.
+        const ids = [p.image_public_id, ...((p.gallery || []).map((g) => g.public_id))].filter(Boolean) as string[];
+        if (ids.length) deleteFromCloudinary(ids);
         setProjects((prev) => prev.filter((x) => x.id !== p.id));
         toast({ title: "Project deleted" });
         setDeleteDialog({ open: false, name: "", onConfirm: () => {} });
@@ -357,14 +371,17 @@ const Admin = () => {
     const slug = editingAward.slug || toSlug(editingAward.title) || `upload-${Date.now()}`;
     if (type === "main") {
       const file = e.target.files[0];
-      const url = await uploadImage(file, "award-images", `${slug}/main-${Date.now()}.${file.name.split(".").pop()}`);
-      if (url) setEditingAward({ ...editingAward, image_url: url });
+      const res = await uploadImage(file, `awards/${slug}`);
+      if (res) {
+        if (editingAward.image_public_id) deleteFromCloudinary([editingAward.image_public_id]);
+        setEditingAward({ ...editingAward, image_url: res.url, image_public_id: res.public_id });
+      }
     } else {
       const newItems: GalleryItem[] = [];
       for (let i = 0; i < e.target.files.length; i++) {
         const file = e.target.files[i];
-        const url = await uploadImage(file, "award-images", `${slug}/gallery-${Date.now()}-${i}.${file.name.split(".").pop()}`);
-        if (url) newItems.push({ src: url, caption: "" });
+        const res = await uploadImage(file, `awards/${slug}/gallery`);
+        if (res) newItems.push({ src: res.url, caption: "", public_id: res.public_id });
       }
       setEditingAward({ ...editingAward, gallery: [...editingAward.gallery, ...newItems] });
     }
@@ -378,6 +395,7 @@ const Admin = () => {
       title: editingAward.title, slug, organization: editingAward.organization,
       year: editingAward.year, description: editingAward.description,
       image_url: editingAward.image_url || null,
+      image_public_id: editingAward.image_public_id || null,
       gallery: JSON.parse(JSON.stringify(editingAward.gallery)),
       position: editingAward.position || 0,
     };
@@ -398,6 +416,8 @@ const Admin = () => {
       open: true, name: a.title,
       onConfirm: async () => {
         await supabase.from("awards").delete().eq("id", a.id);
+        const ids = [a.image_public_id, ...((a.gallery || []).map((g) => g.public_id))].filter(Boolean) as string[];
+        if (ids.length) deleteFromCloudinary(ids);
         setAwards((prev) => prev.filter((x) => x.id !== a.id));
         toast({ title: "Award deleted" });
         setDeleteDialog({ open: false, name: "", onConfirm: () => {} });
@@ -411,8 +431,11 @@ const Admin = () => {
     setUploading(true);
     const slug = editingPhoto.slug || toSlug(editingPhoto.title) || `upload-${Date.now()}`;
     const file = e.target.files[0];
-    const url = await uploadImage(file, "photo-images", `${slug}/main-${Date.now()}.${file.name.split(".").pop()}`);
-    if (url) setEditingPhoto({ ...editingPhoto, image_url: url });
+    const res = await uploadImage(file, `photography/${slug}`);
+    if (res) {
+      if (editingPhoto.image_public_id) deleteFromCloudinary([editingPhoto.image_public_id]);
+      setEditingPhoto({ ...editingPhoto, image_url: res.url, image_public_id: res.public_id });
+    }
     setUploading(false);
   };
 
@@ -422,7 +445,9 @@ const Admin = () => {
     const payload = {
       title: editingPhoto.title, slug, location: editingPhoto.location,
       year: editingPhoto.year, camera: editingPhoto.camera,
-      image_url: editingPhoto.image_url || null, description: editingPhoto.description,
+      image_url: editingPhoto.image_url || null,
+      image_public_id: editingPhoto.image_public_id || null,
+      description: editingPhoto.description,
       position: editingPhoto.position || 0,
     };
     if (editingPhotoId) {
@@ -442,6 +467,7 @@ const Admin = () => {
       open: true, name: p.title,
       onConfirm: async () => {
         await supabase.from("photography").delete().eq("id", p.id);
+        if (p.image_public_id) deleteFromCloudinary([p.image_public_id]);
         setPhotos((prev) => prev.filter((x) => x.id !== p.id));
         toast({ title: "Photo deleted" });
         setDeleteDialog({ open: false, name: "", onConfirm: () => {} });
