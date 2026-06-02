@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, lazy, Suspense } from "react";
 import { Analytics } from "@vercel/analytics/react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -6,15 +6,17 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import Index from "./pages/Index";
-import NotFound from "./pages/NotFound";
-import Admin from "./pages/Admin";
-import Login from "./pages/Login";
-import Photography from "./pages/Photography";
-import PhotoDetail from "./pages/PhotoDetail";
-import ProjectDetail from "./pages/ProjectDetail";
-import AwardDetail from "./pages/AwardDetail";
 import WhatsAppButton from "./components/WhatsAppButton";
 import SmoothScroll from "./components/SmoothScroll";
+
+// Lazy-load secondary routes so the home page loads as fast as possible
+const NotFound = lazy(() => import("./pages/NotFound"));
+const Admin = lazy(() => import("./pages/Admin"));
+const Login = lazy(() => import("./pages/Login"));
+const Photography = lazy(() => import("./pages/Photography"));
+const PhotoDetail = lazy(() => import("./pages/PhotoDetail"));
+const ProjectDetail = lazy(() => import("./pages/ProjectDetail"));
+const AwardDetail = lazy(() => import("./pages/AwardDetail"));
 
 const ContactWhatsApp = () => {
   const { pathname } = useLocation();
@@ -58,7 +60,16 @@ const ContactWhatsApp = () => {
   return currentPath === "/contact" ? <WhatsAppButton /> : null;
 };
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 5 * 60 * 1000, // 5 min — avoid refetching on every navigation
+      gcTime: 30 * 60 * 1000,
+      refetchOnWindowFocus: false,
+      retry: 1,
+    },
+  },
+});
 
 const PageTitle = () => {
   const { pathname } = useLocation();
@@ -102,20 +113,22 @@ const App = () => (
         <PageTitle />
         <SmoothScroll />
         <ContactWhatsApp />
-        <Routes>
-          <Route path="/" element={<Index />} />
-          <Route path="/about" element={<Index />} />
-          <Route path="/projects" element={<Index />} />
-          <Route path="/projects/:slug" element={<ProjectDetail />} />
-          <Route path="/awards" element={<Index />} />
-          <Route path="/awards/:slug" element={<AwardDetail />} />
-          <Route path="/contact" element={<Index />} />
-          <Route path="/photography" element={<Photography />} />
-          <Route path="/photography/:slug" element={<PhotoDetail />} />
-          <Route path="/admin" element={<Admin />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
+        <Suspense fallback={null}>
+          <Routes>
+            <Route path="/" element={<Index />} />
+            <Route path="/about" element={<Index />} />
+            <Route path="/projects" element={<Index />} />
+            <Route path="/projects/:slug" element={<ProjectDetail />} />
+            <Route path="/awards" element={<Index />} />
+            <Route path="/awards/:slug" element={<AwardDetail />} />
+            <Route path="/contact" element={<Index />} />
+            <Route path="/photography" element={<Photography />} />
+            <Route path="/photography/:slug" element={<PhotoDetail />} />
+            <Route path="/admin" element={<Admin />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </Suspense>
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>

@@ -6,9 +6,9 @@ import AboutSection from "@/components/AboutSection";
 import ProjectsSection from "@/components/ProjectsSection";
 import AwardsSection from "@/components/AwardsSection";
 import ContactSection from "@/components/ContactSection";
-import Footer from "@/components/Footer";
 import ChatBot from "@/components/ChatBot";
 import LoadingScreen from "@/components/LoadingScreen";
+
 
 const SECTION_TO_PATH: Record<string, string> = {
   about: "/about",
@@ -105,47 +105,7 @@ const Index = () => {
   }, [loading]);
 
 
-  // Update URL automatically as user scrolls between sections
-  useEffect(() => {
-    if (loading) return;
 
-    let ticking = false;
-    const updateUrl = () => {
-      ticking = false;
-      const probe = window.innerHeight * 0.4;
-
-      let activeId: string | null = null;
-      for (const id of SECTION_IDS) {
-        const el = document.getElementById(id);
-        if (!el) continue;
-        const rect = el.getBoundingClientRect();
-        if (rect.top <= probe && rect.bottom > probe) {
-          activeId = id;
-          break;
-        }
-      }
-
-      if (activeId) {
-        const newPath = SECTION_TO_PATH[activeId];
-        const current = window.location.pathname;
-        if (current !== newPath && TRACKED_PATHS.has(current)) {
-          window.history.replaceState(null, "", newPath);
-          window.dispatchEvent(new Event("locationchange"));
-        }
-      }
-    };
-
-    const onScroll = () => {
-      if (!ticking) {
-        ticking = true;
-        requestAnimationFrame(updateUrl);
-      }
-    };
-
-    window.addEventListener("scroll", onScroll, { passive: true });
-    updateUrl();
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [loading]);
 
   return (
     <>
