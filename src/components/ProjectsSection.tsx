@@ -1,26 +1,15 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
 import { projects as hardcodedProjects } from "@/data/projects";
 import { optimizeCloudinaryUrl } from "@/lib/cloudinary";
-
-type DbProject = {
-  id: string; title: string; slug: string; description: string; location: string;
-  year: string; category: string; image_url: string | null;
-};
+import { useProjects } from "@/hooks/useContentQueries";
 
 const ProjectsSection = () => {
   const [activeCategory, setActiveCategory] = useState("All");
-  const [dbProjects, setDbProjects] = useState<DbProject[]>([]);
   const [brokenImages, setBrokenImages] = useState<Set<string>>(new Set());
   const navigate = useNavigate();
-
-  useEffect(() => {
-    supabase.from("projects").select("id,title,slug,description,location,year,category,image_url,position")
-      .order("position", { ascending: true }).order("created_at", { ascending: false })
-      .then(({ data }) => setDbProjects((data as DbProject[]) || []));
-  }, []);
+  const { data: dbProjects = [] } = useProjects();
 
   const dbSlugs = new Set(dbProjects.map((p) => p.slug));
   const allProjects = [
