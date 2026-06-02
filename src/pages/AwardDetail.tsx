@@ -3,11 +3,11 @@ import { optimizeCloudinaryUrl } from "@/lib/cloudinary";
 import { motion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
 import { getAwardBySlug } from "@/data/awards";
-import { supabase } from "@/integrations/supabase/client";
+import { useAward } from "@/hooks/useContentQueries";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Lightbox from "@/components/Lightbox";
-import { useState, useEffect } from "react";
+import { useMemo, useState, useEffect } from "react";
 
 type GalleryItem = { src: string; caption: string };
 
@@ -15,33 +15,27 @@ const AwardDetail = () => {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
-  const [award, setAward] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
+  const { data, isLoading } = useAward(slug);
 
-  useEffect(() => {
-    if (!slug) { setLoading(false); return; }
-    supabase.from("awards").select("*").eq("slug", slug).maybeSingle().then(({ data }) => {
-      if (data) {
-        const hc = getAwardBySlug(slug);
-        setAward({
-          title: data.title, slug: data.slug, organization: data.organization,
-          year: data.year, description: data.description, image: data.image_url || hc?.image || "",
-          gallery: (data.gallery as GalleryItem[]) || hc?.gallery || [],
-        });
-      } else {
-        const hc = getAwardBySlug(slug);
-        if (hc) setAward(hc);
-      }
-      setLoading(false);
-    });
-  }, [slug]);
+  const award = useMemo(() => {
+    const hc = slug ? getAwardBySlug(slug) : undefined;
+    if (data) {
+      return {
+        title: data.title, slug: data.slug, organization: data.organization,
+        year: data.year, description: data.description,
+        image: data.image_url || hc?.image || "",
+        gallery: (data.gallery as unknown as GalleryItem[]) || hc?.gallery || [],
+      };
+    }
+    return hc || null;
+  }, [data, slug]);
 
   useEffect(() => {
     if (award) document.title = `Nafiz Fuad | ${award.title}`;
     return () => { document.title = "Nafiz Fuad"; };
   }, [award]);
 
-  if (loading) return <div className="min-h-screen bg-background flex items-center justify-center"><p className="text-muted-foreground">Loading...</p></div>;
+  if (isLoading) return <div className="min-h-screen bg-background flex items-center justify-center"><p className="text-muted-foreground">Loading...</p></div>;
 
   if (!award) {
     return (

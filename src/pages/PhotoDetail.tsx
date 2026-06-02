@@ -3,43 +3,37 @@ import { optimizeCloudinaryUrl } from "@/lib/cloudinary";
 import { motion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
 import { getPhotoBySlug } from "@/data/photos";
-import { supabase } from "@/integrations/supabase/client";
+import { usePhoto } from "@/hooks/useContentQueries";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Lightbox from "@/components/Lightbox";
-import { useState, useEffect } from "react";
+import { useMemo, useState, useEffect } from "react";
 
 const PhotoDetail = () => {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
   const [lightboxOpen, setLightboxOpen] = useState(false);
-  const [photo, setPhoto] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
+  const { data, isLoading } = usePhoto(slug);
 
-  useEffect(() => {
-    if (!slug) { setLoading(false); return; }
-    supabase.from("photography").select("*").eq("slug", slug).maybeSingle().then(({ data }) => {
-      if (data) {
-        const hc = getPhotoBySlug(slug);
-        setPhoto({
-          title: data.title, slug: data.slug, location: data.location,
-          year: data.year, camera: data.camera, image: data.image_url || hc?.image || "",
-          description: data.description,
-        });
-      } else {
-        const hc = getPhotoBySlug(slug);
-        if (hc) setPhoto(hc);
-      }
-      setLoading(false);
-    });
-  }, [slug]);
+  const photo = useMemo(() => {
+    const hc = slug ? getPhotoBySlug(slug) : undefined;
+    if (data) {
+      return {
+        title: data.title, slug: data.slug, location: data.location,
+        year: data.year, camera: data.camera,
+        image: data.image_url || hc?.image || "",
+        description: data.description,
+      };
+    }
+    return hc || null;
+  }, [data, slug]);
 
   useEffect(() => {
     if (photo) document.title = `Nafiz Fuad | ${photo.title}`;
     return () => { document.title = "Nafiz Fuad"; };
   }, [photo]);
 
-  if (loading) return <div className="min-h-screen bg-background flex items-center justify-center"><p className="text-muted-foreground">Loading...</p></div>;
+  if (isLoading) return <div className="min-h-screen bg-background flex items-center justify-center"><p className="text-muted-foreground">Loading...</p></div>;
 
   if (!photo) {
     return (

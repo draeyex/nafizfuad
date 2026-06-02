@@ -3,11 +3,11 @@ import { optimizeCloudinaryUrl } from "@/lib/cloudinary";
 import { motion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
 import { getProjectBySlug } from "@/data/projects";
-import { supabase } from "@/integrations/supabase/client";
+import { useProject } from "@/hooks/useContentQueries";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Lightbox from "@/components/Lightbox";
-import { useState, useEffect } from "react";
+import { useMemo, useState, useEffect } from "react";
 
 type GalleryItem = { src: string; caption: string };
 type Credit = { label: string; value: string };
@@ -24,36 +24,30 @@ const ProjectDetail = () => {
   const navigate = useNavigate();
   const [showFullDescription, setShowFullDescription] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
-  const [project, setProject] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
+  const { data, isLoading } = useProject(slug);
 
-  useEffect(() => {
-    if (!slug) { setLoading(false); return; }
-    supabase.from("projects").select("*").eq("slug", slug).maybeSingle().then(({ data }) => {
-      if (data) {
-        const hc = getProjectBySlug(slug);
-        setProject({
-          title: data.title, slug: data.slug, description: data.description,
-          longDescription: data.long_description || "", location: data.location,
-          year: data.year, status: data.status, category: data.category,
-          size: data.size, image: data.image_url || hc?.image || "",
-          gallery: (data.gallery as GalleryItem[]) || hc?.gallery || [],
-          credits: (data.credits as Credit[]) || hc?.credits || [],
-        });
-      } else {
-        const hc = getProjectBySlug(slug);
-        if (hc) setProject(hc);
-      }
-      setLoading(false);
-    });
-  }, [slug]);
+  const project = useMemo(() => {
+    const hc = slug ? getProjectBySlug(slug) : undefined;
+    if (data) {
+      return {
+        title: data.title, slug: data.slug, description: data.description,
+        longDescription: data.long_description || "", location: data.location,
+        year: data.year, status: data.status, category: data.category,
+        size: data.size, image: data.image_url || hc?.image || "",
+        gallery: (data.gallery as unknown as GalleryItem[]) || hc?.gallery || [],
+        credits: (data.credits as unknown as Credit[]) || hc?.credits || [],
+      };
+    }
+    return hc || null;
+  }, [data, slug]);
 
   useEffect(() => {
     if (project) document.title = `Nafiz Fuad | ${project.title}`;
     return () => { document.title = "Nafiz Fuad"; };
   }, [project]);
 
-  if (loading) return <div className="min-h-screen bg-background flex items-center justify-center"><p className="text-muted-foreground">Loading...</p></div>;
+  if (isLoading) return <div className="min-h-screen bg-background flex items-center justify-center"><p className="text-muted-foreground">Loading...</p></div>;
+
 
   if (!project) {
     return (

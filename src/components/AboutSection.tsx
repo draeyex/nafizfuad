@@ -1,9 +1,9 @@
-import { useEffect, useState } from "react";
+import { useMemo } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, ChevronDown, Facebook, Instagram } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
 import { optimizeCloudinaryUrl } from "@/lib/cloudinary";
+import { useAboutContent } from "@/hooks/useContentQueries";
 import nafizAbout from "@/assets/nafiz-about.jpg";
 
 type AboutBlock = {
@@ -31,25 +31,21 @@ type AboutMeta = {
   image_grayscale: boolean;
 };
 
+const DEFAULT_META: AboutMeta = {
+  image_url: "",
+  image_alt: "Portrait of MD. Nafiz Fuad",
+  image_grayscale: true,
+};
+
 const AboutSection = () => {
   const navigate = useNavigate();
-  const [blocks, setBlocks] = useState<AboutBlock[]>([]);
-  const [meta, setMeta] = useState<AboutMeta>({
-    image_url: "",
-    image_alt: "Portrait of MD. Nafiz Fuad",
-    image_grayscale: true,
-  });
+  const { data } = useAboutContent();
+  const blocks = (data?.blocks as AboutBlock[] | undefined) ?? [];
+  const meta = useMemo<AboutMeta>(
+    () => (data?.meta ? (data.meta as AboutMeta) : DEFAULT_META),
+    [data?.meta]
+  );
 
-  useEffect(() => {
-    (async () => {
-      const [{ data: blocksData }, { data: metaData }] = await Promise.all([
-        supabase.from("about_blocks").select("*").order("position", { ascending: true }),
-        supabase.from("about_section").select("*").limit(1).maybeSingle(),
-      ]);
-      if (blocksData) setBlocks(blocksData as AboutBlock[]);
-      if (metaData) setMeta(metaData as AboutMeta);
-    })();
-  }, []);
 
   const buildClass = (b: AboutBlock) =>
     [

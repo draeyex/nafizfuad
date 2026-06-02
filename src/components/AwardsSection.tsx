@@ -1,25 +1,14 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
 import { awards as hardcodedAwards } from "@/data/awards";
 import { optimizeCloudinaryUrl } from "@/lib/cloudinary";
-
-type DbAward = {
-  id: string; title: string; slug: string; organization: string; year: string;
-  description: string; image_url: string | null;
-};
+import { useAwards } from "@/hooks/useContentQueries";
 
 const AwardsSection = () => {
   const navigate = useNavigate();
-  const [dbAwards, setDbAwards] = useState<DbAward[]>([]);
   const [brokenImages, setBrokenImages] = useState<Set<string>>(new Set());
-
-  useEffect(() => {
-    supabase.from("awards").select("id,title,slug,organization,year,description,image_url,position")
-      .order("position", { ascending: true }).order("created_at", { ascending: false })
-      .then(({ data }) => setDbAwards((data as DbAward[]) || []));
-  }, []);
+  const { data: dbAwards = [] } = useAwards();
 
   const dbSlugs = new Set(dbAwards.map((a) => a.slug));
   const allAwards = [

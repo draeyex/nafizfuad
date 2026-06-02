@@ -1,26 +1,17 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
 import { photos as hardcodedPhotos } from "@/data/photos";
 import { optimizeCloudinaryUrl } from "@/lib/cloudinary";
+import { usePhotos } from "@/hooks/useContentQueries";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
-type DbPhoto = {
-  id: string; title: string; slug: string; location: string; year: string;
-  camera: string; image_url: string | null; description: string;
-};
-
 const Photography = () => {
   const navigate = useNavigate();
-  const [dbPhotos, setDbPhotos] = useState<DbPhoto[]>([]);
   const [brokenImages, setBrokenImages] = useState<Set<string>>(new Set());
+  const { data: dbPhotos = [] } = usePhotos();
 
-  useEffect(() => {
-    supabase.from("photography").select("*").order("position", { ascending: true }).order("created_at", { ascending: false })
-      .then(({ data }) => setDbPhotos((data as DbPhoto[]) || []));
-  }, []);
 
   const dbSlugs = new Set(dbPhotos.map((p) => p.slug));
   const allPhotos = [
