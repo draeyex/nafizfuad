@@ -22,7 +22,7 @@ const ContactSection = () => {
       const { error } = await supabase.from("contact_messages").insert({
         name: formData.name,
         email: formData.email,
-        phone: formData.phone || null,
+        phone: formData.phone,
         message: formData.message,
       });
       if (error) throw error;
@@ -99,10 +99,11 @@ const ContactSection = () => {
             />
             <input
               type="tel"
-              placeholder="Phone (Optional)"
+              placeholder="WhatsApp Number"
               value={formData.phone}
               onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
               className="w-full px-0 py-3 bg-transparent border-b border-border text-foreground placeholder:text-muted-foreground/50 focus:border-accent focus:outline-none transition-colors"
+              required
             />
             <textarea
               placeholder="Your Message"

@@ -113,7 +113,7 @@ export function usePhoto(slug: string | undefined) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("photography")
-        .select("title,slug,location,year,camera,description,image_url")
+        .select("title,slug,location,year,camera,description,image_url,gallery")
         .eq("slug", slug!)
         .maybeSingle();
       if (error) throw error;
