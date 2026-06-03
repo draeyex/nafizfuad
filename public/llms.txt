@@ -1,0 +1,29 @@
+# Md. Nafiz Fuad
+
+> The official portfolio of Md. Nafiz Fuad, a Bangladeshi architectural designer. Showcasing architectural projects, awards, and photography work.
+
+## Overview
+
+This website is the personal portfolio of Md. Nafiz Fuad — a Bangladeshi architectural designer. It presents his architectural projects, professional awards, and photography through a curated, minimalist experience. Visitors can explore individual projects, view award details, and browse a photography gallery. The site also includes an AI-powered chat assistant to answer questions about Nafiz Fuad's work and background.
+
+## Pages
+
+- [/](/): Homepage featuring About, Projects, Awards, and Contact sections with smooth scroll navigation.
+- [/about](/about): Biography and introduction to Md. Nafiz Fuad, with portrait and social links.
+- [/projects](/projects): Portfolio of architectural and design projects displayed in ascending order by position.
+- [/awards](/awards): Professional awards and recognitions, organized by position.
+- [/photography](/photography): Photography gallery showcasing personal and professional photography work.
+- [/contact](/contact): Contact section with WhatsApp and social links.
+
+## Dynamic Content
+
+- **Projects**: Individual project detail pages at `/projects/{slug}` with descriptions, images, metadata (status, size, location, year, credits), and galleries.
+- **Awards**: Individual award detail pages at `/awards/{slug}` with descriptions and associated images.
+- **Photography**: Individual photo detail pages at `/photography/{slug}` with descriptions and camera metadata.
+
+## Important
+
+- Contact method: WhatsApp at +8801752171478
+- Instagram: https://www.instagram.com/chintak_nafiz/
+- The portfolio includes an AI chat assistant for visitor inquiries.
+- The admin panel at `/admin` is restricted to authenticated admin users and should not be indexed.
