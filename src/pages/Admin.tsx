@@ -31,6 +31,7 @@ type DbPhoto = {
   id: string; title: string; slug: string; location: string; year: string;
   camera: string; image_url: string | null; image_public_id?: string | null;
   description: string; created_at: string; position: number;
+  gallery: GalleryItem[];
 };
 type ManagedUser = {
   id: string; email: string; created_at: string; last_sign_in_at: string | null; roles: string[];
@@ -50,6 +51,7 @@ const emptyAward = {
 const emptyPhoto = {
   title: "", slug: "", location: "", year: "", camera: "",
   image_url: "", image_public_id: "", description: "", position: 0,
+  gallery: [] as GalleryItem[],
 };
 
 function toSlug(title: string): string {
@@ -426,15 +428,25 @@ const Admin = () => {
   };
 
   // ===== PHOTOGRAPHY =====
-  const handlePhotoImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!e.target.files?.[0] || !editingPhoto) return;
+  const handlePhotoImageUpload = async (e: React.ChangeEvent<HTMLInputElement>, type: "main" | "gallery" = "main") => {
+    if (!e.target.files || !editingPhoto) return;
     setUploading(true);
     const slug = editingPhoto.slug || toSlug(editingPhoto.title) || `upload-${Date.now()}`;
-    const file = e.target.files[0];
-    const res = await uploadImage(file, `photography/${slug}`);
-    if (res) {
-      if (editingPhoto.image_public_id) deleteFromCloudinary([editingPhoto.image_public_id]);
-      setEditingPhoto({ ...editingPhoto, image_url: res.url, image_public_id: res.public_id });
+    if (type === "main") {
+      const file = e.target.files[0];
+      const res = await uploadImage(file, `photography/${slug}`);
+      if (res) {
+        if (editingPhoto.image_public_id) deleteFromCloudinary([editingPhoto.image_public_id]);
+        setEditingPhoto({ ...editingPhoto, image_url: res.url, image_public_id: res.public_id });
+      }
+    } else {
+      const newItems: GalleryItem[] = [];
+      for (let i = 0; i < e.target.files.length; i++) {
+        const file = e.target.files[i];
+        const res = await uploadImage(file, `photography/${slug}/gallery`);
+        if (res) newItems.push({ src: res.url, caption: "", public_id: res.public_id });
+      }
+      setEditingPhoto({ ...editingPhoto, gallery: [...editingPhoto.gallery, ...newItems] });
     }
     setUploading(false);
   };
@@ -449,6 +461,7 @@ const Admin = () => {
       image_public_id: editingPhoto.image_public_id || null,
       description: editingPhoto.description,
       position: editingPhoto.position || 0,
+      gallery: JSON.parse(JSON.stringify(editingPhoto.gallery)),
     };
     if (editingPhotoId) {
       const { error } = await supabase.from("photography").update(payload).eq("id", editingPhotoId);
@@ -467,7 +480,8 @@ const Admin = () => {
       open: true, name: p.title,
       onConfirm: async () => {
         await supabase.from("photography").delete().eq("id", p.id);
-        if (p.image_public_id) deleteFromCloudinary([p.image_public_id]);
+        const ids = [p.image_public_id, ...((p.gallery || []).map((g) => g.public_id))].filter(Boolean) as string[];
+        if (ids.length) deleteFromCloudinary(ids);
         setPhotos((prev) => prev.filter((x) => x.id !== p.id));
         toast({ title: "Photo deleted" });
         setDeleteDialog({ open: false, name: "", onConfirm: () => {} });
