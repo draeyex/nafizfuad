@@ -193,6 +193,7 @@ export type Database = {
           camera: string
           created_at: string
           description: string
+          gallery: Json
           id: string
           image_public_id: string | null
           image_url: string | null
@@ -206,6 +207,7 @@ export type Database = {
           camera?: string
           created_at?: string
           description?: string
+          gallery?: Json
           id?: string
           image_public_id?: string | null
           image_url?: string | null
@@ -219,6 +221,7 @@ export type Database = {
           camera?: string
           created_at?: string
           description?: string
+          gallery?: Json
           id?: string
           image_public_id?: string | null
           image_url?: string | null
