@@ -31,6 +31,7 @@ type DbPhoto = {
   id: string; title: string; slug: string; location: string; year: string;
   camera: string; image_url: string | null; image_public_id?: string | null;
   description: string; created_at: string; position: number;
+  gallery: GalleryItem[];
 };
 type ManagedUser = {
   id: string; email: string; created_at: string; last_sign_in_at: string | null; roles: string[];
@@ -50,6 +51,7 @@ const emptyAward = {
 const emptyPhoto = {
   title: "", slug: "", location: "", year: "", camera: "",
   image_url: "", image_public_id: "", description: "", position: 0,
+  gallery: [] as GalleryItem[],
 };
 
 function toSlug(title: string): string {
@@ -426,15 +428,25 @@ const Admin = () => {
   };
 
   // ===== PHOTOGRAPHY =====
-  const handlePhotoImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!e.target.files?.[0] || !editingPhoto) return;
+  const handlePhotoImageUpload = async (e: React.ChangeEvent<HTMLInputElement>, type: "main" | "gallery" = "main") => {
+    if (!e.target.files || !editingPhoto) return;
     setUploading(true);
     const slug = editingPhoto.slug || toSlug(editingPhoto.title) || `upload-${Date.now()}`;
-    const file = e.target.files[0];
-    const res = await uploadImage(file, `photography/${slug}`);
-    if (res) {
-      if (editingPhoto.image_public_id) deleteFromCloudinary([editingPhoto.image_public_id]);
-      setEditingPhoto({ ...editingPhoto, image_url: res.url, image_public_id: res.public_id });
+    if (type === "main") {
+      const file = e.target.files[0];
+      const res = await uploadImage(file, `photography/${slug}`);
+      if (res) {
+        if (editingPhoto.image_public_id) deleteFromCloudinary([editingPhoto.image_public_id]);
+        setEditingPhoto({ ...editingPhoto, image_url: res.url, image_public_id: res.public_id });
+      }
+    } else {
+      const newItems: GalleryItem[] = [];
+      for (let i = 0; i < e.target.files.length; i++) {
+        const file = e.target.files[i];
+        const res = await uploadImage(file, `photography/${slug}/gallery`);
+        if (res) newItems.push({ src: res.url, caption: "", public_id: res.public_id });
+      }
+      setEditingPhoto({ ...editingPhoto, gallery: [...editingPhoto.gallery, ...newItems] });
     }
     setUploading(false);
   };
@@ -449,6 +461,7 @@ const Admin = () => {
       image_public_id: editingPhoto.image_public_id || null,
       description: editingPhoto.description,
       position: editingPhoto.position || 0,
+      gallery: JSON.parse(JSON.stringify(editingPhoto.gallery)),
     };
     if (editingPhotoId) {
       const { error } = await supabase.from("photography").update(payload).eq("id", editingPhotoId);
@@ -467,7 +480,8 @@ const Admin = () => {
       open: true, name: p.title,
       onConfirm: async () => {
         await supabase.from("photography").delete().eq("id", p.id);
-        if (p.image_public_id) deleteFromCloudinary([p.image_public_id]);
+        const ids = [p.image_public_id, ...((p.gallery || []).map((g) => g.public_id))].filter(Boolean) as string[];
+        if (ids.length) deleteFromCloudinary(ids);
         setPhotos((prev) => prev.filter((x) => x.id !== p.id));
         toast({ title: "Photo deleted" });
         setDeleteDialog({ open: false, name: "", onConfirm: () => {} });
@@ -1119,7 +1133,7 @@ const Admin = () => {
                       <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{p.description}</p>
                     </div>
                     <div className="flex gap-1 shrink-0">
-                      <button onClick={() => { setEditingPhoto({ ...p, image_url: p.image_url || "", image_public_id: p.image_public_id || "", position: p.position || 0 }); setEditingPhotoId(p.id); }}
+                      <button onClick={() => { setEditingPhoto({ ...p, image_url: p.image_url || "", image_public_id: p.image_public_id || "", position: p.position || 0, gallery: p.gallery || [] }); setEditingPhotoId(p.id); }}
                         className="p-2 text-muted-foreground hover:text-foreground transition-colors"><Edit2 size={14} /></button>
                       <button onClick={() => confirmDeletePhoto(p)} className="p-2 text-muted-foreground hover:text-destructive transition-colors"><Trash2 size={14} /></button>
                     </div>
@@ -1146,11 +1160,29 @@ const Admin = () => {
             </div>
             <div><label className={labelClass}>Description *</label><textarea value={editingPhoto.description} onChange={(e) => setEditingPhoto({ ...editingPhoto, description: e.target.value })} rows={3} className={inputClass + " resize-none"} /></div>
             <div>
-              <label className={labelClass}>Photo Image</label>
+              <label className={labelClass}>Cover Image</label>
               {editingPhoto.image_url && <img src={editingPhoto.image_url} alt="Photo" className="w-40 h-28 object-cover rounded mb-2" />}
               <label className="inline-flex items-center gap-2 px-3 py-2 border border-border rounded cursor-pointer hover:bg-secondary transition-colors text-sm">
-                <Upload size={14} /> {uploading ? "Uploading..." : "Upload Image"}
-                <input type="file" accept="image/*" onChange={handlePhotoImageUpload} className="hidden" disabled={uploading} />
+                <Upload size={14} /> {uploading ? "Uploading..." : "Upload Cover"}
+                <input type="file" accept="image/*" onChange={(e) => handlePhotoImageUpload(e, "main")} className="hidden" disabled={uploading} />
+              </label>
+            </div>
+            <div>
+              <label className={labelClass}>Additional Images ({editingPhoto.gallery.length})</label>
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-3">
+                {editingPhoto.gallery.map((g, i) => (
+                  <div key={i} className="relative border border-border rounded p-2">
+                    <img src={g.src} alt="" className="w-full h-24 object-cover rounded mb-2" />
+                    <button onClick={() => { if (g.public_id) deleteFromCloudinary([g.public_id]); setEditingPhoto({ ...editingPhoto, gallery: editingPhoto.gallery.filter((_, j) => j !== i) }); }}
+                      className="absolute top-1 right-1 p-1 bg-background/90 text-destructive rounded hover:bg-background"><X size={12} /></button>
+                    <input value={g.caption} onChange={(e) => { const u = [...editingPhoto.gallery]; u[i] = { ...u[i], caption: e.target.value }; setEditingPhoto({ ...editingPhoto, gallery: u }); }}
+                      placeholder="Caption" className="w-full text-xs px-2 py-1 bg-transparent border border-border rounded" />
+                  </div>
+                ))}
+              </div>
+              <label className="inline-flex items-center gap-2 px-3 py-2 border border-border rounded cursor-pointer hover:bg-secondary transition-colors text-sm">
+                <Upload size={14} /> {uploading ? "Uploading..." : "Add Images (Multiple)"}
+                <input type="file" accept="image/*" multiple onChange={(e) => handlePhotoImageUpload(e, "gallery")} className="hidden" disabled={uploading} />
               </label>
             </div>
             <div className="flex gap-3 pt-4 border-t border-border">

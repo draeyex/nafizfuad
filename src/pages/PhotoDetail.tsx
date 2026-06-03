@@ -9,23 +9,27 @@ import Footer from "@/components/Footer";
 import Lightbox from "@/components/Lightbox";
 import { useMemo, useState, useEffect } from "react";
 
+type GalleryItem = { src: string; caption?: string };
+
 const PhotoDetail = () => {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
-  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const { data, isLoading } = usePhoto(slug);
 
   const photo = useMemo(() => {
     const hc = slug ? getPhotoBySlug(slug) : undefined;
     if (data) {
+      const gallery = ((data as any).gallery as GalleryItem[] | undefined) || [];
       return {
         title: data.title, slug: data.slug, location: data.location,
         year: data.year, camera: data.camera,
         image: data.image_url || hc?.image || "",
+        gallery,
         description: data.description,
       };
     }
-    return hc || null;
+    return hc ? { ...hc, gallery: [] as GalleryItem[] } : null;
   }, [data, slug]);
 
   useEffect(() => {
@@ -46,6 +50,11 @@ const PhotoDetail = () => {
     );
   }
 
+  const allImages: GalleryItem[] = [
+    ...(photo.image ? [{ src: photo.image, caption: photo.title }] : []),
+    ...photo.gallery,
+  ];
+
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
@@ -58,7 +67,7 @@ const PhotoDetail = () => {
 
           {photo.image && (
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}
-              className="mb-12 overflow-hidden bg-muted cursor-pointer" onClick={() => setLightboxOpen(true)}>
+              className="mb-12 overflow-hidden bg-muted cursor-pointer" onClick={() => setLightboxIndex(0)}>
               <img src={optimizeCloudinaryUrl(photo.image, 1600)} alt={`${photo.title} — photographed in ${photo.location}, ${photo.year} with ${photo.camera}`} className="w-full h-auto object-cover" />
             </motion.div>
           )}
@@ -72,14 +81,28 @@ const PhotoDetail = () => {
           </motion.div>
 
           <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.2 }}
-            className="text-muted-foreground leading-relaxed text-base max-w-3xl">{photo.description}</motion.p>
+            className="text-muted-foreground leading-relaxed text-base max-w-3xl mb-12">{photo.description}</motion.p>
+
+          {photo.gallery.length > 0 && (
+            <div className="grid grid-cols-2 gap-4">
+              {photo.gallery.map((img, j) => (
+                <motion.figure key={j} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: 0.6, delay: j * 0.06 }} className="cursor-pointer" onClick={() => setLightboxIndex((photo.image ? 1 : 0) + j)}>
+                  <div className="overflow-hidden bg-muted">
+                    <img src={optimizeCloudinaryUrl(img.src, 1600)} alt={img.caption || `${photo.title} — image ${j + 1}`} className="w-full h-auto object-cover" loading="lazy" />
+                  </div>
+                  {img.caption && <figcaption className="mt-2 text-xs text-muted-foreground">{img.caption}</figcaption>}
+                </motion.figure>
+              ))}
+            </div>
+          )}
         </div>
         <Footer />
       </div>
 
-      {lightboxOpen && (
-        <Lightbox images={[{ src: photo.image, caption: photo.title }]} currentIndex={0}
-          onClose={() => setLightboxOpen(false)} onNavigate={() => {}} />
+      {lightboxIndex !== null && allImages.length > 0 && (
+        <Lightbox images={allImages} currentIndex={lightboxIndex}
+          onClose={() => setLightboxIndex(null)} onNavigate={setLightboxIndex} />
       )}
     </div>
   );
