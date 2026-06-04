@@ -8,9 +8,11 @@ const navLinks = [
   { label: "About", href: "/about", section: "about" },
   { label: "Portfolio", href: "/projects", section: "projects" },
   { label: "Recognition", href: "/awards", section: "awards" },
+  { label: "Videos", href: "/videos" },
   { label: "Photography", href: "/photography" },
   { label: "Contact", href: "/contact", section: "contact" },
 ];
+
 
 const sectionPaths = ["/about", "/projects", "/awards", "/contact"];
 

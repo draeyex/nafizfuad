@@ -147,3 +147,33 @@ export function useAboutContent() {
     },
   });
 }
+
+// ---------- Videos ----------
+export type DbVideo = {
+  id: string;
+  title: string;
+  description: string | null;
+  youtube_id: string;
+  youtube_url: string;
+  thumbnail_url: string | null;
+  position: number;
+  featured: boolean;
+};
+
+export function useVideos(limit?: number) {
+  return useQuery({
+    queryKey: ["videos", "list", limit ?? "all"],
+    queryFn: async (): Promise<DbVideo[]> => {
+      let q = supabase
+        .from("videos")
+        .select("id,title,description,youtube_id,youtube_url,thumbnail_url,position,featured")
+        .order("position", { ascending: true })
+        .order("created_at", { ascending: false });
+      if (limit) q = q.limit(limit);
+      const { data, error } = await q;
+      if (error) throw error;
+      return (data as DbVideo[]) || [];
+    },
+  });
+}
+

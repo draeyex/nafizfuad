@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
-import { Trash2, Copy, ArrowLeft, RefreshCw, LogOut, Plus, Edit2, X, Upload, Shield, ShieldCheck, Settings, Users, Eye, EyeOff, ChevronDown, ChevronUp } from "lucide-react";
+import { Trash2, Copy, ArrowLeft, RefreshCw, LogOut, Plus, Edit2, X, Upload, Shield, ShieldCheck, Settings, Users, Eye, EyeOff, ChevronDown, ChevronUp, BarChart3, Video } from "lucide-react";
+
 import { Link, useNavigate } from "react-router-dom";
 import DeleteConfirmDialog from "@/components/DeleteConfirmDialog";
 import AdminChatBot from "@/components/AdminChatBot";
@@ -9,6 +10,9 @@ import { projects as hardcodedProjects } from "@/data/projects";
 import { awards as hardcodedAwards } from "@/data/awards";
 import { photos as hardcodedPhotos } from "@/data/photos";
 import { uploadToCloudinary, deleteFromCloudinary } from "@/lib/cloudinary";
+import AnalyticsDashboard from "@/components/AnalyticsDashboard";
+import AdminVideosManager from "@/components/AdminVideosManager";
+
 
 type ContactMessage = {
   id: string; name: string; email: string; phone: string | null; message: string; created_at: string;
@@ -58,7 +62,7 @@ function toSlug(title: string): string {
   return title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 }
 
-type TabType = "messages" | "about" | "projects" | "awards" | "photography" | "users" | "settings";
+type TabType = "analytics" | "messages" | "about" | "projects" | "awards" | "photography" | "videos" | "users" | "settings";
 
 type AboutBlock = {
   id: string;
@@ -97,7 +101,7 @@ const Admin = () => {
   const [photos, setPhotos] = useState<DbPhoto[]>([]);
   const [loading, setLoading] = useState(true);
   const [authed, setAuthed] = useState(false);
-  const [tab, setTab] = useState<TabType>("messages");
+  const [tab, setTab] = useState<TabType>("analytics");
   const [uploading, setUploading] = useState(false);
   const [currentUserEmail, setCurrentUserEmail] = useState("");
   const navigate = useNavigate();
@@ -657,14 +661,17 @@ const Admin = () => {
   const allCategories = Array.from(new Set([...categories, ...projectCategories])).sort();
 
   const tabs: { key: TabType; label: string; icon?: React.ReactNode; count?: number }[] = [
+    { key: "analytics", label: "Analytics", icon: <BarChart3 size={14} /> },
     { key: "messages", label: "Messages", count: messages.length },
     { key: "about", label: "About", count: aboutBlocks.length },
     { key: "projects", label: "Projects", count: projects.length },
     { key: "awards", label: "Awards", count: awards.length },
     { key: "photography", label: "Photography", count: photos.length },
+    { key: "videos", label: "Videos", icon: <Video size={14} /> },
     { key: "users", label: "Users", icon: <Users size={14} /> },
     { key: "settings", label: "Settings", icon: <Settings size={14} /> },
   ];
+
 
   return (
     <div className="min-h-screen bg-background text-foreground p-6 lg:p-12">
@@ -699,6 +706,10 @@ const Admin = () => {
         </div>
 
         {/* ===== MESSAGES TAB ===== */}
+        {tab === "analytics" && <AnalyticsDashboard />}
+
+        {tab === "videos" && <AdminVideosManager />}
+
         {tab === "messages" && (
           <>
             {loading ? <p className="text-muted-foreground text-center py-16">Loading...</p>

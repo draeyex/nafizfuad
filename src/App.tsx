@@ -8,6 +8,8 @@ import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import Index from "./pages/Index";
 import WhatsAppButton from "./components/WhatsAppButton";
 import SmoothScroll from "./components/SmoothScroll";
+import { trackPageView } from "./lib/analytics";
+
 
 // Lazy-load secondary routes so the home page loads as fast as possible
 const NotFound = lazy(() => import("./pages/NotFound"));
@@ -17,6 +19,8 @@ const Photography = lazy(() => import("./pages/Photography"));
 const PhotoDetail = lazy(() => import("./pages/PhotoDetail"));
 const ProjectDetail = lazy(() => import("./pages/ProjectDetail"));
 const AwardDetail = lazy(() => import("./pages/AwardDetail"));
+const Videos = lazy(() => import("./pages/Videos"));
+
 
 const ContactWhatsApp = () => {
   const { pathname } = useLocation();
@@ -93,15 +97,19 @@ const PageTitle = () => {
       "/about": "Nafiz Fuad | About",
       "/projects": "Nafiz Fuad | Projects",
       "/awards": "Nafiz Fuad | Awards",
+      "/videos": "Nafiz Fuad | Videos",
       "/photography": "Nafiz Fuad | Photography",
       "/contact": "Nafiz Fuad | Contact",
       "/admin": "Nafiz Fuad | Admin",
       "/login": "Nafiz Fuad | Login",
     };
     document.title = map[livePath] || "Nafiz Fuad";
+    // Track page view (skips admin/login internally)
+    trackPageView(livePath);
   }, [livePath]);
   return null;
 };
+
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -123,6 +131,8 @@ const App = () => (
             <Route path="/awards/:slug" element={<AwardDetail />} />
             <Route path="/contact" element={<Index />} />
             <Route path="/photography" element={<Photography />} />
+            <Route path="/videos" element={<Videos />} />
+
             <Route path="/photography/:slug" element={<PhotoDetail />} />
             <Route path="/admin" element={<Admin />} />
             <Route path="/login" element={<Login />} />
