@@ -9,6 +9,8 @@ import ContactSection from "@/components/ContactSection";
 import Footer from "@/components/Footer";
 import ChatBot from "@/components/ChatBot";
 import LoadingScreen from "@/components/LoadingScreen";
+import VideosSection from "@/components/VideosSection";
+
 
 
 
@@ -134,7 +136,12 @@ const Index = () => {
             <AwardsSection />
           </section>
           <div className="h-[10vh] bg-background" />
+          <section id="videos">
+            <VideosSection />
+          </section>
+          <div className="h-[10vh] bg-background" />
           <section id="contact" className="min-h-screen">
+
             <ContactSection />
           </section>
           <section id="footer">

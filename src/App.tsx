@@ -8,6 +8,8 @@ import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import Index from "./pages/Index";
 import WhatsAppButton from "./components/WhatsAppButton";
 import SmoothScroll from "./components/SmoothScroll";
+import { trackPageView } from "./lib/analytics";
+
 
 // Lazy-load secondary routes so the home page loads as fast as possible
 const NotFound = lazy(() => import("./pages/NotFound"));
@@ -17,6 +19,8 @@ const Photography = lazy(() => import("./pages/Photography"));
 const PhotoDetail = lazy(() => import("./pages/PhotoDetail"));
 const ProjectDetail = lazy(() => import("./pages/ProjectDetail"));
 const AwardDetail = lazy(() => import("./pages/AwardDetail"));
+const Videos = lazy(() => import("./pages/Videos"));
+
 
 const ContactWhatsApp = () => {
   const { pathname } = useLocation();
