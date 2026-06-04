@@ -706,6 +706,10 @@ const Admin = () => {
         </div>
 
         {/* ===== MESSAGES TAB ===== */}
+        {tab === "analytics" && <AnalyticsDashboard />}
+
+        {tab === "videos" && <AdminVideosManager />}
+
         {tab === "messages" && (
           <>
             {loading ? <p className="text-muted-foreground text-center py-16">Loading...</p>
