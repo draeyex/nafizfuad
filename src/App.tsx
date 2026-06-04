@@ -97,15 +97,19 @@ const PageTitle = () => {
       "/about": "Nafiz Fuad | About",
       "/projects": "Nafiz Fuad | Projects",
       "/awards": "Nafiz Fuad | Awards",
+      "/videos": "Nafiz Fuad | Videos",
       "/photography": "Nafiz Fuad | Photography",
       "/contact": "Nafiz Fuad | Contact",
       "/admin": "Nafiz Fuad | Admin",
       "/login": "Nafiz Fuad | Login",
     };
     document.title = map[livePath] || "Nafiz Fuad";
+    // Track page view (skips admin/login internally)
+    trackPageView(livePath);
   }, [livePath]);
   return null;
 };
+
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -127,6 +131,8 @@ const App = () => (
             <Route path="/awards/:slug" element={<AwardDetail />} />
             <Route path="/contact" element={<Index />} />
             <Route path="/photography" element={<Photography />} />
+            <Route path="/videos" element={<Videos />} />
+
             <Route path="/photography/:slug" element={<PhotoDetail />} />
             <Route path="/admin" element={<Admin />} />
             <Route path="/login" element={<Login />} />
