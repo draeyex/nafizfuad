@@ -119,7 +119,7 @@ const AdminPagesManager = () => {
         open={deleteDialog.open}
         itemName={deleteDialog.name}
         onConfirm={deleteDialog.onConfirm}
-        onCancel={() => setDeleteDialog({ open: false, name: "", onConfirm: () => {} })}
+        onClose={() => setDeleteDialog({ open: false, name: "", onConfirm: () => {} })}
       />
       <div className="flex items-center justify-between mb-6">
         <div>
