@@ -40,7 +40,12 @@ const Passthrough =
     React.createElement(Comp);
 
 const VideosGridSection: React.ComponentType<{ data: any }> = ({ data }) =>
-  React.createElement(VideosSection, { limit: data?.limit, heading: data?.heading, intro: data?.intro });
+  React.createElement(VideosSection, {
+    limit: data?.limit ?? 6,
+    heading: data?.heading,
+    intro: data?.intro,
+    showViewAll: data?.show_view_all ?? true,
+  });
 
 export const SECTION_REGISTRY: Record<string, SectionTypeDef> = {
   hero: {
