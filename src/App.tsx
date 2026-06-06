@@ -20,6 +20,7 @@ const PhotoDetail = lazy(() => import("./pages/PhotoDetail"));
 const ProjectDetail = lazy(() => import("./pages/ProjectDetail"));
 const AwardDetail = lazy(() => import("./pages/AwardDetail"));
 const Videos = lazy(() => import("./pages/Videos"));
+const CustomPage = lazy(() => import("./pages/CustomPage"));
 
 
 const ContactWhatsApp = () => {
@@ -136,7 +137,9 @@ const App = () => (
             <Route path="/photography/:slug" element={<PhotoDetail />} />
             <Route path="/admin" element={<Admin />} />
             <Route path="/login" element={<Login />} />
+            <Route path="/:slug" element={<CustomPage />} />
             <Route path="*" element={<NotFound />} />
+
           </Routes>
         </Suspense>
       </BrowserRouter>
