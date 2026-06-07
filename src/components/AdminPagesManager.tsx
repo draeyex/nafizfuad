@@ -319,8 +319,7 @@ const PageEditor = ({ page, onBack }: { page: Page; onBack: () => void }) => {
 
   const saveMeta = async () => {
     setSavingMeta(true);
-    const updates: any = { title, seo_description: seo || null, published };
-    if (!page.system) updates.slug = slug;
+    const updates: any = { title, seo_description: seo || null, published, slug };
     const { error } = await supabase.from("pages").update(updates).eq("id", page.id);
     setSavingMeta(false);
     if (error) toast({ title: "Failed: " + error.message, variant: "destructive" });
@@ -477,10 +476,13 @@ const PageEditor = ({ page, onBack }: { page: Page; onBack: () => void }) => {
             <input
               value={slug}
               onChange={(e) => setSlug(toSlug(e.target.value))}
-              disabled={page.system}
-              className="w-full px-3 py-2 border border-border bg-background disabled:opacity-50"
+              className="w-full px-3 py-2 border border-border bg-background"
             />
-            {page.system && <p className="text-xs text-muted-foreground mt-1">System page — slug is locked.</p>}
+            {page.system && (
+              <p className="text-xs text-muted-foreground mt-1">
+                Changing a system slug also changes the URL it lives at — update any nav links that point to it.
+              </p>
+            )}
           </div>
           <div>
             <label className="block text-sm mb-1">SEO description</label>
