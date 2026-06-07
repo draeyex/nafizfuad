@@ -1,147 +1,58 @@
+# Implementation Plan
 
-# Admin-editable pages
+## 1. Editable Top Navigation
+- New table `nav_links` (label, href, position, visible).
+- New `AdminNavManager` tab in Admin: add/edit/delete/reorder/toggle items.
+- `Navbar.tsx` fetches links from DB instead of hardcoded array. Logo (NAFIZ FUAD) stays hardcoded.
 
-Goal: every public page's text, images, section visibility, and order can be edited from the admin panel — plus the ability to create brand-new pages at custom URLs.
+## 2. Homepage = `/home`
+- `/` redirects to `/home`.
+- Browser title map updated; `/home` = "Nafiz Fuad | Home".
+- `Index.tsx` becomes a thin wrapper around `PageRenderer slug="home"` (keeps loading screen + ChatBot).
+- Wipe existing seeded `home` page sections; seed a single new `projects_slideshow` section.
 
-## Approach
+## 3. New `projects_slideshow` Section Type
+- New section component that pulls all published projects and renders them as a full-bleed slideshow (Embla carousel + Framer Motion).
+- Mode toggle in section data: `mode: "slideshow" | "video"`.
+  - `slideshow`: autoplay interval, transition (fade/slide), show title overlay, show arrows, show dots, height (e.g. `100vh`/`80vh`), object fit.
+  - `video`: video URL (YouTube/Vimeo/MP4), autoplay, loop, muted, poster image.
+- All knobs editable via section form in admin.
 
-One unified content model powers both existing pages and new custom pages:
+## 4. Scroll-Jacking (home → about → projects only)
+- New `useScrollJack` hook active only on `/home` and `/about` paths.
+- One downward scroll past threshold triggers `navigate("/about")` (from /home) or `navigate("/projects")` (from /about), with a smooth scroll animation/fade.
+- Upward scroll reverses. Disabled on touch devices below a breakpoint? Keep enabled but require larger threshold.
+- No effect on any other route.
 
-- A `pages` table holds page records (slug, title, SEO meta, published flag, system flag).
-- A `page_sections` table holds ordered, typed sections under each page (`hero`, `rich_text`, `image`, `gallery`, `contact_info`, `contact_form`, `videos_grid`, `cta`, `services`, etc.).
-- Each section stores its content as a typed `data` JSONB blob; the renderer picks the React component by `section_type` and passes `data` to it.
-- Existing pages (`/about`, `/contact`, `/videos`, homepage) get seeded as `system: true` pages so they can't be deleted, but their sections are fully editable, reorderable, and toggleable.
+## 5. `/services` Page
+- New route `/services` rendered via `PageRenderer slug="services"`.
+- Seed `services` page with one `services` section.
+- Redesign `ServicesSection` cards: smaller, compact grid (e.g. 3-col, tighter padding, smaller type, subtle borders) instead of large blocks.
+- Add "Services" to default nav links.
+- Remove the services section from the home page seed.
 
-Custom pages are the same model with `system: false` and a user-chosen slug, rendered by a catch-all `/:slug` route.
+## 6. `/films-and-walkthroughs` Page
+- New route `/films-and-walkthroughs` rendered via `PageRenderer slug="films-and-walkthroughs"`.
+- Seed page with one `videos_grid` section.
+- Videos source remains the single `videos` table → `/videos` and `/films-and-walkthroughs` stay in sync automatically.
+- Add nav link.
 
-## What the admin gets
+## 7. Unlock System Page Slugs
+- Remove "System page — slug is locked" guard in `AdminPagesManager`.
+- Slug input becomes editable for all pages. Save updates `pages.slug`.
+- Keep DB-level protection against *deletion* of system pages; allow slug edits.
+- `PageRenderer` already resolves by slug, so updated slugs flow through. Catch-all `/:slug` already handles arbitrary slugs.
 
-A new **Pages** tab in the admin panel:
-
-```text
-Pages
-├── Home              [system]   Edit · Preview
-├── About             [system]   Edit · Preview
-├── Contact           [system]   Edit · Preview
-├── Videos            [system]   Edit · Preview
-└── + New page
-```
-
-Page editor view:
-
-```text
-[Page meta: title, slug, SEO description, published toggle]
-
-Sections                                    [+ Add section ▾]
-─────────────────────────────────────────────
-⋮⋮  Hero            [visible ●]  Edit  ✕
-⋮⋮  About text      [visible ●]  Edit  ✕
-⋮⋮  Image gallery   [visible ○]  Edit  ✕
-⋮⋮  Contact form    [visible ●]  Edit  ✕
-```
-
-- Drag to reorder (dnd-kit).
-- Eye toggle hides without deleting.
-- Each section type has a tailored form (text fields, image picker via existing Cloudinary upload, link, etc.).
-
-## Section types in v1
-
-| Type | Used by | Fields |
-|---|---|---|
-| `hero` | home, custom | heading, subheading, bg image, CTA label + link |
-| `rich_text` | any | heading, body (multi-line), alignment |
-| `image` | any | image, alt, caption, aspect |
-| `gallery` | any | list of {image, alt} |
-| `contact_info` | contact | list of {icon, label, value} |
-| `contact_form` | contact | heading, intro, submit label |
-| `videos_grid` | videos, home | heading, intro, limit |
-| `projects_grid` | home | heading, intro, limit |
-| `awards_grid` | home | heading, intro, limit |
-| `about_split` | about | reuses existing about_blocks rendering |
-| `services` | home | heading + list of {title, desc, icon} |
-| `spacer` | any | height |
-
-The existing `about_blocks` / `about_section` system stays as-is and is wrapped by an `about_split` section type, so nothing on `/about` breaks.
-
-## Public rendering
-
-- `<PageRenderer slug="...">` component fetches page + sections, renders sections in order, skips hidden ones.
-- `/about`, `/contact`, `/videos` page files become thin wrappers around `<PageRenderer>`.
-- Homepage becomes `<PageRenderer slug="home">` (existing components reused as section renderers).
-- New catch-all route `/:slug` resolves any other published page; falls through to 404 if not found.
-- SEO: `<title>` and `<meta description>` driven by page meta.
-
-## Out of scope (v1)
-
-- No free-form drag-on-canvas layout — sections are full-width and stack vertically.
-- No per-section style overrides beyond what each section type exposes.
-- No versioning / drafts beyond the `published` flag.
-- No new-section-type creation from the UI (devs add new types in code).
-
-## Technical details
-
-### Database
-
-```sql
-create table public.pages (
-  id uuid primary key default gen_random_uuid(),
-  slug text not null unique,
-  title text not null,
-  seo_description text,
-  published boolean not null default true,
-  system boolean not null default false,
-  position int not null default 0,
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
-);
-
-create table public.page_sections (
-  id uuid primary key default gen_random_uuid(),
-  page_id uuid not null references public.pages(id) on delete cascade,
-  section_type text not null,
-  position int not null default 0,
-  visible boolean not null default true,
-  data jsonb not null default '{}'::jsonb,
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
-);
-```
-
-GRANTs: `SELECT` to `anon` + `authenticated` (public read), full CRUD to `authenticated` gated by `has_role(auth.uid(), 'admin')`, ALL to `service_role`. RLS enabled. Seed rows for `home`, `about`, `contact`, `videos` as `system: true` with their current content mapped into sections.
-
-### Frontend
-
-- New files:
-  - `src/lib/pageSections.ts` — section type registry, default data, renderer map.
-  - `src/components/PageRenderer.tsx` — fetch + render.
-  - `src/components/sections/*.tsx` — one per section type (most wrap existing components like `HeroSection`, `ContactSection`, `VideosSection`).
-  - `src/components/AdminPagesManager.tsx` — list pages + page editor.
-  - `src/components/admin/SectionEditor.tsx` + per-type forms.
-  - `src/pages/CustomPage.tsx` — catch-all renderer.
-- Edited:
-  - `src/pages/Index.tsx`, `src/pages/Contact*`, `src/pages/Videos.tsx`, `src/components/AboutSection.tsx` — switch to PageRenderer.
-  - `src/App.tsx` — add `/:slug` route after all named routes.
-  - `src/pages/Admin.tsx` — add **Pages** tab.
-  - `src/hooks/useContentQueries.ts` — `usePage(slug)`, `usePages()`, mutations.
-- `dnd-kit` is already in deps for reordering.
-
-### Migration of existing content
-
-In the same migration, seed the four system pages and map current data:
-- `home` → hero, about_split, services, projects_grid, awards_grid, videos_grid, contact_form.
-- `about` → about_split.
-- `contact` → contact_info + contact_form.
-- `videos` → heading + videos_grid.
-
-Existing tables (`projects`, `awards`, `photography`, `videos`, `about_blocks`) keep their separate admin managers — sections just reference them.
+## Technical Notes
+- Migrations: `nav_links` table (+ GRANTs + RLS: public read, admin write); seed defaults. Update seed pages: add `services` and `films-and-walkthroughs` system pages; clear/rewrite `home` page sections.
+- New files: `src/components/sections/ProjectsSlideshowSection.tsx`, `src/hooks/useScrollJack.ts`, `src/hooks/useNavLinks.ts`, `src/components/AdminNavManager.tsx`, `src/pages/Services.tsx`, `src/pages/FilmsAndWalkthroughs.tsx`.
+- Edited: `Navbar.tsx`, `App.tsx`, `Index.tsx`, `AdminPagesManager.tsx`, `Admin.tsx`, `ServicesSection.tsx`, `pageSections.ts`.
+- No business-logic change to projects/videos tables.
 
 ## Rollout
-
-1. Migration: `pages`, `page_sections`, grants, RLS, seed system pages.
-2. Build PageRenderer + section components (each existing section gets a thin wrapper).
-3. Swap `/about`, `/contact`, `/videos`, `/` to use PageRenderer behind a feature flag, verify visually.
-4. Build admin Pages tab: list, page meta editor, section list with drag/visibility, per-type section forms.
-5. Add `/:slug` catch-all for custom pages.
-6. Remove feature flag, ship.
-
-Estimated size: ~15–20 new files, ~6 edited, 1 migration. I'd suggest I land it in two passes — DB + renderer + system-page swap first (so nothing visibly changes), then the admin editor + custom pages on top. Want me to proceed that way?
+1. DB migration (nav_links, new system pages, updated home sections).
+2. Build slideshow section + scroll-jack hook.
+3. Wire navbar to DB + admin manager.
+4. Redesign services cards, add new routes.
+5. Unlock slug editing.
+6. QA on preview.
