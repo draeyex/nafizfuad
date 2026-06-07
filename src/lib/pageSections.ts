@@ -11,6 +11,7 @@ import ImageSection from "@/components/sections/ImageSection";
 import GallerySection from "@/components/sections/GallerySection";
 import SpacerSection from "@/components/sections/SpacerSection";
 import CtaSection from "@/components/sections/CtaSection";
+import ProjectsSlideshowSection from "@/components/sections/ProjectsSlideshowSection";
 
 export type SectionTypeDef = {
   type: string;
@@ -55,6 +56,71 @@ export const SECTION_REGISTRY: Record<string, SectionTypeDef> = {
     component: Passthrough(HeroSection),
     defaultData: {},
     fields: [],
+    homeAnchorId: "home",
+  },
+  projects_slideshow: {
+    type: "projects_slideshow",
+    label: "Projects slideshow / video",
+    description: "Full-bleed slideshow of all projects, or a background video.",
+    component: ProjectsSlideshowSection,
+    defaultData: {
+      mode: "slideshow",
+      height: "100vh",
+      autoplay: true,
+      interval_ms: 5000,
+      transition: "fade",
+      show_title: true,
+      show_arrows: true,
+      show_dots: true,
+      object_fit: "cover",
+      overlay_opacity: 0.3,
+      video_url: "",
+      video_poster: "",
+      video_autoplay: true,
+      video_loop: true,
+      video_muted: true,
+    },
+    fields: [
+      {
+        key: "mode",
+        label: "Mode",
+        type: "select",
+        options: [
+          { value: "slideshow", label: "Slideshow (projects)" },
+          { value: "video", label: "Video background" },
+        ],
+      },
+      { key: "height", label: "Height (e.g. 100vh, 80vh, 600px)", type: "text" },
+      {
+        key: "transition",
+        label: "Slideshow transition",
+        type: "select",
+        options: [
+          { value: "fade", label: "Fade" },
+          { value: "slide", label: "Slide" },
+        ],
+      },
+      { key: "autoplay", label: "Autoplay slideshow", type: "boolean" },
+      { key: "interval_ms", label: "Autoplay interval (ms)", type: "number" },
+      { key: "show_title", label: "Show project title overlay", type: "boolean" },
+      { key: "show_arrows", label: "Show arrows", type: "boolean" },
+      { key: "show_dots", label: "Show dots", type: "boolean" },
+      {
+        key: "object_fit",
+        label: "Image fit",
+        type: "select",
+        options: [
+          { value: "cover", label: "Cover (fill, may crop)" },
+          { value: "contain", label: "Contain (no crop)" },
+        ],
+      },
+      { key: "overlay_opacity", label: "Dark overlay opacity (0-1)", type: "number" },
+      { key: "video_url", label: "Video URL (YouTube / Vimeo / .mp4) — used in Video mode", type: "url" },
+      { key: "video_poster", label: "Video poster image (optional)", type: "image" },
+      { key: "video_autoplay", label: "Video autoplay", type: "boolean" },
+      { key: "video_loop", label: "Video loop", type: "boolean" },
+      { key: "video_muted", label: "Video muted", type: "boolean" },
+    ],
     homeAnchorId: "home",
   },
   about_split: {
