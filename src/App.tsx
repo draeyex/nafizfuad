@@ -4,14 +4,14 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, useLocation, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import Index from "./pages/Index";
 import WhatsAppButton from "./components/WhatsAppButton";
 import SmoothScroll from "./components/SmoothScroll";
 import { trackPageView } from "./lib/analytics";
-import { useScrollJack } from "./hooks/useScrollJack";
 
 
+// Lazy-load secondary routes so the home page loads as fast as possible
 const NotFound = lazy(() => import("./pages/NotFound"));
 const Admin = lazy(() => import("./pages/Admin"));
 const Login = lazy(() => import("./pages/Login"));
@@ -20,11 +20,8 @@ const PhotoDetail = lazy(() => import("./pages/PhotoDetail"));
 const ProjectDetail = lazy(() => import("./pages/ProjectDetail"));
 const AwardDetail = lazy(() => import("./pages/AwardDetail"));
 const Videos = lazy(() => import("./pages/Videos"));
-const Services = lazy(() => import("./pages/Services"));
-const FilmsAndWalkthroughs = lazy(() => import("./pages/FilmsAndWalkthroughs"));
 const CustomPage = lazy(() => import("./pages/CustomPage"));
 
-const SCROLL_JACK_SEQUENCE = ["/home", "/about", "/projects"];
 
 const ContactWhatsApp = () => {
   const { pathname } = useLocation();
@@ -36,13 +33,42 @@ const ContactWhatsApp = () => {
     setCurrentPath(window.location.pathname);
   }, [pathname]);
 
+  useEffect(() => {
+    const update = () => setCurrentPath(window.location.pathname);
+
+    // Patch history methods so scroll-driven replaceState/pushState notifies us
+    const origReplace = window.history.replaceState;
+    const origPush = window.history.pushState;
+
+    window.history.replaceState = function (...args) {
+      const ret = origReplace.apply(this, args as any);
+      window.dispatchEvent(new Event("locationchange"));
+      return ret;
+    };
+    window.history.pushState = function (...args) {
+      const ret = origPush.apply(this, args as any);
+      window.dispatchEvent(new Event("locationchange"));
+      return ret;
+    };
+
+    window.addEventListener("popstate", update);
+    window.addEventListener("locationchange", update);
+
+    return () => {
+      window.history.replaceState = origReplace;
+      window.history.pushState = origPush;
+      window.removeEventListener("popstate", update);
+      window.removeEventListener("locationchange", update);
+    };
+  }, []);
+
   return currentPath === "/contact" ? <WhatsAppButton /> : null;
 };
 
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      staleTime: 5 * 60 * 1000,
+      staleTime: 5 * 60 * 1000, // 5 min — avoid refetching on every navigation
       gcTime: 30 * 60 * 1000,
       refetchOnWindowFocus: false,
       retry: 1,
@@ -50,32 +76,38 @@ const queryClient = new QueryClient({
   },
 });
 
-const ScrollJack = () => {
-  useScrollJack(SCROLL_JACK_SEQUENCE);
-  return null;
-};
-
 const PageTitle = () => {
   const { pathname } = useLocation();
+  const [livePath, setLivePath] = useState(pathname);
+
+  useEffect(() => setLivePath(window.location.pathname), [pathname]);
+
+  useEffect(() => {
+    const update = () => setLivePath(window.location.pathname);
+    window.addEventListener("popstate", update);
+    window.addEventListener("locationchange", update);
+    return () => {
+      window.removeEventListener("popstate", update);
+      window.removeEventListener("locationchange", update);
+    };
+  }, []);
 
   useEffect(() => {
     const map: Record<string, string> = {
       "/": "Nafiz Fuad | Home",
-      "/home": "Nafiz Fuad | Home",
       "/about": "Nafiz Fuad | About",
       "/projects": "Nafiz Fuad | Projects",
       "/awards": "Nafiz Fuad | Awards",
-      "/services": "Nafiz Fuad | Services",
       "/videos": "Nafiz Fuad | Videos",
-      "/films-and-walkthroughs": "Nafiz Fuad | Films & Walkthroughs",
       "/photography": "Nafiz Fuad | Photography",
       "/contact": "Nafiz Fuad | Contact",
       "/admin": "Nafiz Fuad | Admin",
       "/login": "Nafiz Fuad | Login",
     };
-    document.title = map[pathname] || "Nafiz Fuad";
-    trackPageView(pathname);
-  }, [pathname]);
+    document.title = map[livePath] || "Nafiz Fuad";
+    // Track page view (skips admin/login internally)
+    trackPageView(livePath);
+  }, [livePath]);
   return null;
 };
 
@@ -88,28 +120,26 @@ const App = () => (
       <Analytics />
       <BrowserRouter>
         <PageTitle />
-        <ScrollJack />
         <SmoothScroll />
         <ContactWhatsApp />
         <Suspense fallback={null}>
           <Routes>
-            <Route path="/" element={<Navigate to="/home" replace />} />
-            <Route path="/home" element={<Index />} />
-            <Route path="/about" element={<CustomPage />} />
-            <Route path="/projects" element={<CustomPage />} />
+            <Route path="/" element={<Index />} />
+            <Route path="/about" element={<Index />} />
+            <Route path="/projects" element={<Index />} />
             <Route path="/projects/:slug" element={<ProjectDetail />} />
-            <Route path="/awards" element={<CustomPage />} />
+            <Route path="/awards" element={<Index />} />
             <Route path="/awards/:slug" element={<AwardDetail />} />
-            <Route path="/contact" element={<CustomPage />} />
-            <Route path="/services" element={<Services />} />
+            <Route path="/contact" element={<Index />} />
             <Route path="/photography" element={<Photography />} />
             <Route path="/videos" element={<Videos />} />
-            <Route path="/films-and-walkthroughs" element={<FilmsAndWalkthroughs />} />
+
             <Route path="/photography/:slug" element={<PhotoDetail />} />
             <Route path="/admin" element={<Admin />} />
             <Route path="/login" element={<Login />} />
             <Route path="/:slug" element={<CustomPage />} />
             <Route path="*" element={<NotFound />} />
+
           </Routes>
         </Suspense>
       </BrowserRouter>
