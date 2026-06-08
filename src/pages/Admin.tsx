@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
-import { Trash2, Copy, ArrowLeft, RefreshCw, LogOut, Plus, Edit2, X, Upload, Shield, ShieldCheck, Settings, Users, Eye, EyeOff, ChevronDown, ChevronUp, BarChart3, Video, FileText } from "lucide-react";
+import { Trash2, Copy, ArrowLeft, RefreshCw, LogOut, Plus, Edit2, X, Upload, Shield, ShieldCheck, Settings, Users, Eye, EyeOff, ChevronDown, ChevronUp, BarChart3, Video } from "lucide-react";
 
 import { Link, useNavigate } from "react-router-dom";
 import DeleteConfirmDialog from "@/components/DeleteConfirmDialog";
@@ -12,7 +12,6 @@ import { photos as hardcodedPhotos } from "@/data/photos";
 import { uploadToCloudinary, deleteFromCloudinary } from "@/lib/cloudinary";
 import AnalyticsDashboard from "@/components/AnalyticsDashboard";
 import AdminVideosManager from "@/components/AdminVideosManager";
-import AdminPagesManager from "@/components/AdminPagesManager";
 
 
 type ContactMessage = {
@@ -63,7 +62,7 @@ function toSlug(title: string): string {
   return title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 }
 
-type TabType = "analytics" | "messages" | "pages" | "about" | "projects" | "awards" | "photography" | "videos" | "users" | "settings";
+type TabType = "analytics" | "messages" | "about" | "projects" | "awards" | "photography" | "videos" | "users" | "settings";
 
 type AboutBlock = {
   id: string;
@@ -663,7 +662,6 @@ const Admin = () => {
 
   const tabs: { key: TabType; label: string; icon?: React.ReactNode; count?: number }[] = [
     { key: "analytics", label: "Analytics", icon: <BarChart3 size={14} /> },
-    { key: "pages", label: "Pages", icon: <FileText size={14} /> },
     { key: "messages", label: "Messages", count: messages.length },
     { key: "about", label: "About", count: aboutBlocks.length },
     { key: "projects", label: "Projects", count: projects.length },
@@ -709,8 +707,6 @@ const Admin = () => {
 
         {/* ===== MESSAGES TAB ===== */}
         {tab === "analytics" && <AnalyticsDashboard />}
-
-        {tab === "pages" && <AdminPagesManager />}
 
         {tab === "videos" && <AdminVideosManager />}
 

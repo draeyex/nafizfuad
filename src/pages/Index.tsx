@@ -1,12 +1,18 @@
-import { useState, useCallback, useEffect, Fragment } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import Navbar from "@/components/Navbar";
+import AboutSection from "@/components/AboutSection";
+import ProjectsSection from "@/components/ProjectsSection";
+import AwardsSection from "@/components/AwardsSection";
+import ContactSection from "@/components/ContactSection";
 import Footer from "@/components/Footer";
 import ChatBot from "@/components/ChatBot";
 import LoadingScreen from "@/components/LoadingScreen";
-import { usePage } from "@/hooks/usePages";
-import { SECTION_REGISTRY } from "@/lib/pageSections";
+import VideosSection from "@/components/VideosSection";
+
+
+
 
 const SECTION_TO_PATH: Record<string, string> = {
   about: "/about",
@@ -29,7 +35,6 @@ const NAV_OFFSET = 64;
 const Index = () => {
   const [loading, setLoading] = useState(true);
   const location = useLocation();
-  const { data: pageData } = usePage("home");
   const [livePath, setLivePath] = useState<string>(
     typeof window !== "undefined" ? window.location.pathname : location.pathname
   );
@@ -59,7 +64,7 @@ const Index = () => {
     requestAnimationFrame(() => {
       window.scrollTo({ top: el.offsetTop - NAV_OFFSET, behavior: "smooth" });
     });
-  }, [location.pathname, loading, pageData]);
+  }, [location.pathname, loading]);
 
   // Update URL automatically as user scrolls between sections
   useEffect(() => {
@@ -103,7 +108,8 @@ const Index = () => {
     return () => window.removeEventListener("scroll", onScroll);
   }, [loading]);
 
-  const sections = (pageData?.sections || []).filter((s) => s.visible);
+
+
 
   return (
     <>
@@ -118,17 +124,26 @@ const Index = () => {
       >
         <Navbar />
         <div className="pt-16">
-          {sections.map((s, idx) => {
-            const def = SECTION_REGISTRY[s.section_type];
-            if (!def) return null;
-            const Comp = def.component;
-            return (
-              <Fragment key={s.id}>
-                {idx > 0 && <div className="h-[10vh] bg-background" />}
-                <Comp data={s.data || {}} />
-              </Fragment>
-            );
-          })}
+          <section id="about" className="min-h-screen">
+            <AboutSection />
+          </section>
+          <div className="h-[10vh] bg-background" />
+          <section id="projects">
+            <ProjectsSection />
+          </section>
+          <div className="h-[10vh] bg-background" />
+          <section id="awards">
+            <AwardsSection />
+          </section>
+          <div className="h-[10vh] bg-background" />
+          <section id="videos">
+            <VideosSection />
+          </section>
+          <div className="h-[10vh] bg-background" />
+          <section id="contact" className="min-h-screen">
+
+            <ContactSection />
+          </section>
           <section id="footer">
             <Footer />
           </section>
