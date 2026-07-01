@@ -9,7 +9,6 @@ import Index from "./pages/Index";
 import WhatsAppButton from "./components/WhatsAppButton";
 import SmoothScroll from "./components/SmoothScroll";
 import { trackPageView } from "./lib/analytics";
-import { useScrollJack } from "./hooks/useScrollJack";
 
 
 const NotFound = lazy(() => import("./pages/NotFound"));
@@ -20,11 +19,7 @@ const PhotoDetail = lazy(() => import("./pages/PhotoDetail"));
 const ProjectDetail = lazy(() => import("./pages/ProjectDetail"));
 const AwardDetail = lazy(() => import("./pages/AwardDetail"));
 const Videos = lazy(() => import("./pages/Videos"));
-const Services = lazy(() => import("./pages/Services"));
-const FilmsAndWalkthroughs = lazy(() => import("./pages/FilmsAndWalkthroughs"));
 const CustomPage = lazy(() => import("./pages/CustomPage"));
-
-const SCROLL_JACK_SEQUENCE = ["/home", "/about", "/projects"];
 
 const ContactWhatsApp = () => {
   const { pathname } = useLocation();
@@ -50,8 +45,23 @@ const queryClient = new QueryClient({
   },
 });
 
-const ScrollJack = () => {
-  useScrollJack(SCROLL_JACK_SEQUENCE);
+const HashScroll = () => {
+  const { pathname, hash } = useLocation();
+  useEffect(() => {
+    if (!hash) return;
+    const id = hash.replace("#", "");
+    // Retry a few times while the target section mounts.
+    let tries = 0;
+    const tick = () => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else if (tries++ < 30) {
+        window.setTimeout(tick, 100);
+      }
+    };
+    tick();
+  }, [pathname, hash]);
   return null;
 };
 
@@ -62,14 +72,8 @@ const PageTitle = () => {
     const map: Record<string, string> = {
       "/": "Nafiz Fuad | Home",
       "/home": "Nafiz Fuad | Home",
-      "/about": "Nafiz Fuad | About",
-      "/projects": "Nafiz Fuad | Projects",
-      "/awards": "Nafiz Fuad | Awards",
-      "/services": "Nafiz Fuad | Services",
       "/videos": "Nafiz Fuad | Videos",
-      "/films-and-walkthroughs": "Nafiz Fuad | Films & Walkthroughs",
       "/photography": "Nafiz Fuad | Photography",
-      "/contact": "Nafiz Fuad | Contact",
       "/admin": "Nafiz Fuad | Admin",
       "/login": "Nafiz Fuad | Login",
     };
@@ -88,24 +92,26 @@ const App = () => (
       <Analytics />
       <BrowserRouter>
         <PageTitle />
-        <ScrollJack />
+        <HashScroll />
         <SmoothScroll />
         <ContactWhatsApp />
         <Suspense fallback={null}>
           <Routes>
             <Route path="/" element={<Navigate to="/home" replace />} />
             <Route path="/home" element={<Index />} />
-            <Route path="/about" element={<CustomPage />} />
-            <Route path="/projects" element={<CustomPage />} />
+            {/* Single-page anchors — these routes render the home page and scroll to a section */}
+            <Route path="/about" element={<Navigate to="/home#about" replace />} />
+            <Route path="/projects" element={<Navigate to="/home#projects" replace />} />
             <Route path="/projects/:slug" element={<ProjectDetail />} />
-            <Route path="/awards" element={<CustomPage />} />
+            <Route path="/awards" element={<Navigate to="/home#awards" replace />} />
             <Route path="/awards/:slug" element={<AwardDetail />} />
-            <Route path="/contact" element={<CustomPage />} />
-            <Route path="/services" element={<Services />} />
+            <Route path="/services" element={<Navigate to="/home#services" replace />} />
+            <Route path="/films-and-walkthroughs" element={<Navigate to="/home#videos" replace />} />
+            <Route path="/contact" element={<Navigate to="/home#contact" replace />} />
+            {/* Standalone pages */}
             <Route path="/photography" element={<Photography />} />
-            <Route path="/videos" element={<Videos />} />
-            <Route path="/films-and-walkthroughs" element={<FilmsAndWalkthroughs />} />
             <Route path="/photography/:slug" element={<PhotoDetail />} />
+            <Route path="/videos" element={<Videos />} />
             <Route path="/admin" element={<Admin />} />
             <Route path="/login" element={<Login />} />
             <Route path="/:slug" element={<CustomPage />} />
