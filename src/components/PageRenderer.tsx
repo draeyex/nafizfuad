@@ -50,6 +50,14 @@ const PageRenderer = ({ slug, bare = false }: Props) => {
     const def = SECTION_REGISTRY[s.section_type];
     if (!def) return null;
     const Comp = def.component;
+    const anchorId = def.homeAnchorId;
+    if (anchorId) {
+      return (
+        <section key={s.id} id={anchorId} data-section-anchor={anchorId}>
+          <Comp data={s.data || {}} />
+        </section>
+      );
+    }
     return <Comp key={s.id} data={s.data || {}} />;
   });
 
