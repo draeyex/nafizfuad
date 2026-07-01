@@ -1,4 +1,5 @@
-import { useState, useCallback, useMemo } from "react";
+import { useState, useCallback, useMemo, useEffect, useRef } from "react";
+import { useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import LoadingScreen from "@/components/LoadingScreen";
 import PageRenderer from "@/components/PageRenderer";
@@ -22,6 +23,29 @@ const Index = () => {
   const entries = useMemo(() => SPY_ENTRIES, []);
   const activeId = useScrollSpy(entries);
   const onContact = activeId === "contact";
+  const { pathname } = useLocation();
+  const lastNavPath = useRef<string | null>(null);
+
+  // Scroll to the section matching the current route (initial load + real navigations).
+  useEffect(() => {
+    if (loading) return;
+    if (lastNavPath.current === pathname) return;
+    lastNavPath.current = pathname;
+
+    const entry = entries.find((e) => e.path === pathname);
+    if (!entry) return;
+
+    let tries = 0;
+    const tick = () => {
+      const el = document.getElementById(entry.id);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else if (tries++ < 40) {
+        window.setTimeout(tick, 120);
+      }
+    };
+    tick();
+  }, [pathname, loading, entries]);
 
   return (
     <>
