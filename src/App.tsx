@@ -1,4 +1,4 @@
-import { useEffect, useState, lazy, Suspense } from "react";
+import { useEffect, lazy, Suspense } from "react";
 import { Analytics } from "@vercel/analytics/react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -6,10 +6,8 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, useLocation, Navigate } from "react-router-dom";
 import Index from "./pages/Index";
-import WhatsAppButton from "./components/WhatsAppButton";
 import SmoothScroll from "./components/SmoothScroll";
 import { trackPageView } from "./lib/analytics";
-
 
 const NotFound = lazy(() => import("./pages/NotFound"));
 const Admin = lazy(() => import("./pages/Admin"));
@@ -20,19 +18,6 @@ const ProjectDetail = lazy(() => import("./pages/ProjectDetail"));
 const AwardDetail = lazy(() => import("./pages/AwardDetail"));
 const Videos = lazy(() => import("./pages/Videos"));
 const CustomPage = lazy(() => import("./pages/CustomPage"));
-
-const ContactWhatsApp = () => {
-  const { pathname } = useLocation();
-  const [currentPath, setCurrentPath] = useState(
-    typeof window !== "undefined" ? window.location.pathname : pathname
-  );
-
-  useEffect(() => {
-    setCurrentPath(window.location.pathname);
-  }, [pathname]);
-
-  return currentPath === "/contact" ? <WhatsAppButton /> : null;
-};
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -45,33 +30,18 @@ const queryClient = new QueryClient({
   },
 });
 
-const HashScroll = () => {
-  const { pathname, hash } = useLocation();
-  useEffect(() => {
-    if (!hash) return;
-    const id = hash.replace("#", "");
-    // Retry a few times while the target section mounts.
-    let tries = 0;
-    const tick = () => {
-      const el = document.getElementById(id);
-      if (el) {
-        el.scrollIntoView({ behavior: "smooth", block: "start" });
-      } else if (tries++ < 30) {
-        window.setTimeout(tick, 100);
-      }
-    };
-    tick();
-  }, [pathname, hash]);
-  return null;
-};
-
 const PageTitle = () => {
   const { pathname } = useLocation();
-
   useEffect(() => {
     const map: Record<string, string> = {
       "/": "Nafiz Fuad | Home",
       "/home": "Nafiz Fuad | Home",
+      "/about": "Nafiz Fuad | About",
+      "/project": "Nafiz Fuad | Portfolio",
+      "/awards": "Nafiz Fuad | Recognition",
+      "/services": "Nafiz Fuad | Services",
+      "/films-walkthroughs": "Nafiz Fuad | Films & Walkthroughs",
+      "/contact": "Nafiz Fuad | Contact",
       "/videos": "Nafiz Fuad | Videos",
       "/photography": "Nafiz Fuad | Photography",
       "/admin": "Nafiz Fuad | Admin",
@@ -83,7 +53,6 @@ const PageTitle = () => {
   return null;
 };
 
-
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
@@ -92,22 +61,25 @@ const App = () => (
       <Analytics />
       <BrowserRouter>
         <PageTitle />
-        <HashScroll />
         <SmoothScroll />
-        <ContactWhatsApp />
         <Suspense fallback={null}>
           <Routes>
             <Route path="/" element={<Navigate to="/home" replace />} />
+            {/* Home page renders every section; these routes all mount <Index /> which
+                scrolls to the matching section based on the current pathname. */}
             <Route path="/home" element={<Index />} />
-            {/* Single-page anchors — these routes render the home page and scroll to a section */}
-            <Route path="/about" element={<Navigate to="/home#about" replace />} />
-            <Route path="/projects" element={<Navigate to="/home#projects" replace />} />
+            <Route path="/about" element={<Index />} />
+            <Route path="/project" element={<Index />} />
+            <Route path="/awards" element={<Index />} />
+            <Route path="/services" element={<Index />} />
+            <Route path="/films-walkthroughs" element={<Index />} />
+            <Route path="/contact" element={<Index />} />
+            {/* Legacy path aliases */}
+            <Route path="/projects" element={<Navigate to="/project" replace />} />
+            <Route path="/films-and-walkthroughs" element={<Navigate to="/films-walkthroughs" replace />} />
+            {/* Detail routes */}
             <Route path="/projects/:slug" element={<ProjectDetail />} />
-            <Route path="/awards" element={<Navigate to="/home#awards" replace />} />
             <Route path="/awards/:slug" element={<AwardDetail />} />
-            <Route path="/services" element={<Navigate to="/home#services" replace />} />
-            <Route path="/films-and-walkthroughs" element={<Navigate to="/home#videos" replace />} />
-            <Route path="/contact" element={<Navigate to="/home#contact" replace />} />
             {/* Standalone pages */}
             <Route path="/photography" element={<Photography />} />
             <Route path="/photography/:slug" element={<PhotoDetail />} />
