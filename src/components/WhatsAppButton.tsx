@@ -5,8 +5,8 @@ const WhatsAppButton = () => {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat on WhatsApp"
-      className="fixed bottom-6 right-6 z-50 flex items-center justify-center w-14 h-14 rounded-full shadow-lg hover:scale-110 transition-transform duration-200"
-      style={{ backgroundColor: "#25D366" }}
+      className="fixed right-4 sm:right-6 z-50 flex items-center justify-center w-14 h-14 rounded-full shadow-lg hover:scale-110 active:scale-95 transition-transform duration-200"
+      style={{ backgroundColor: "#25D366", bottom: "max(1rem, env(safe-area-inset-bottom))" }}
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"
