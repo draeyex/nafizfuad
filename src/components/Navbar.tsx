@@ -4,13 +4,17 @@ import { Menu, X } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useNavLinks } from "@/hooks/useNavLinks";
+import { useNavbarSettings, type NavbarStyle } from "@/hooks/useSiteSettings";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
   const isMobile = useIsMobile();
   const { data: links = [] } = useNavLinks();
+  const { data: settings } = useNavbarSettings();
+  const style: NavbarStyle = settings?.style ?? "transparent";
 
   // Desktop: collapse on scroll
   useEffect(() => {
@@ -24,6 +28,15 @@ const Navbar = () => {
     return () => window.removeEventListener("scroll", handleScroll);
   }, [isMobile, location.pathname]);
 
+  // Track scrolled state for dynamic style
+  useEffect(() => {
+    if (style !== "dynamic") return;
+    const onScroll = () => setScrolled((window.scrollY || 0) > 40);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [style]);
+
   const visibleLinks = links.filter((l) => l.visible);
   const activePath = location.pathname;
 
@@ -36,8 +49,29 @@ const Navbar = () => {
     }
   };
 
+  const navClass = (() => {
+    switch (style) {
+      case "solid-dark":
+        return "bg-neutral-900 text-white border-b border-neutral-800";
+      case "solid-black":
+        return "bg-black text-white border-b border-neutral-900";
+      case "dynamic":
+        return scrolled
+          ? "bg-background/90 backdrop-blur-md border-b border-border text-foreground"
+          : "bg-transparent text-foreground border-b border-transparent";
+      case "transparent":
+      default:
+        return "bg-transparent text-foreground border-b border-transparent";
+    }
+  })();
+
+  const isDarkStyle = style === "solid-dark" || style === "solid-black";
+  const panelClass = isDarkStyle
+    ? "bg-neutral-900 border-b border-neutral-800 text-white"
+    : "bg-background border-b border-border text-foreground";
+
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-background/90 backdrop-blur-md border-b border-border">
+    <nav className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-300 ${navClass}`}>
       <div className="container mx-auto px-6 lg:px-12 flex items-center justify-between h-16">
         <a
           href="/home"
@@ -52,7 +86,6 @@ const Navbar = () => {
         </a>
 
         <button
-          className="text-foreground"
           onClick={() => setIsOpen(!isOpen)}
           aria-label="Toggle menu"
         >
@@ -66,23 +99,29 @@ const Navbar = () => {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
-            className="bg-background border-b border-border overflow-hidden"
+            className={`overflow-hidden ${panelClass}`}
           >
             <ul className="flex flex-col items-center py-6 gap-2">
-              {visibleLinks.map((link) => (
-                <li key={link.id}>
-                  <button
-                    onClick={() => handleClick(link.href)}
-                    className={`text-xs tracking-widest uppercase px-6 py-2 block transition-all duration-300 ease-in-out ${
-                      activePath === link.href
-                        ? "bg-foreground text-background"
-                        : "text-muted-foreground hover:text-foreground hover:bg-muted"
-                    }`}
-                  >
-                    {link.label}
-                  </button>
-                </li>
-              ))}
+              {visibleLinks.map((link) => {
+                const active = activePath === link.href;
+                const base = "text-xs tracking-widest uppercase px-6 py-2 block transition-all duration-300 ease-in-out";
+                const activeCls = isDarkStyle
+                  ? "bg-white text-neutral-900"
+                  : "bg-foreground text-background";
+                const idleCls = isDarkStyle
+                  ? "text-neutral-300 hover:text-white hover:bg-neutral-800"
+                  : "text-muted-foreground hover:text-foreground hover:bg-muted";
+                return (
+                  <li key={link.id}>
+                    <button
+                      onClick={() => handleClick(link.href)}
+                      className={`${base} ${active ? activeCls : idleCls}`}
+                    >
+                      {link.label}
+                    </button>
+                  </li>
+                );
+              })}
             </ul>
           </motion.div>
         )}
