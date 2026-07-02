@@ -3,6 +3,19 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import { ArrowDown, ArrowUp, Eye, EyeOff, Plus, Trash2 } from "lucide-react";
 import DeleteConfirmDialog from "@/components/DeleteConfirmDialog";
+import {
+  useNavbarSettings,
+  useInvalidateNavbarSettings,
+  saveNavbarSettings,
+  type NavbarStyle,
+} from "@/hooks/useSiteSettings";
+
+const NAVBAR_STYLE_OPTIONS: { value: NavbarStyle; label: string; hint: string }[] = [
+  { value: "transparent", label: "Transparent", hint: "No background, floats over content" },
+  { value: "dynamic", label: "Dynamic", hint: "Transparent at top, solid on scroll" },
+  { value: "solid-dark", label: "Solid Dark", hint: "Dark grey background" },
+  { value: "solid-black", label: "Solid Black", hint: "Pure black background" },
+];
 
 type NavLink = {
   id: string;
