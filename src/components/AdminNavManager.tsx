@@ -35,6 +35,22 @@ const AdminNavManager = () => {
     name: "",
     onConfirm: () => {},
   });
+  const { data: navbarSettings } = useNavbarSettings();
+  const invalidateNavbar = useInvalidateNavbarSettings();
+  const [savingStyle, setSavingStyle] = useState(false);
+
+  const updateStyle = async (style: NavbarStyle) => {
+    setSavingStyle(true);
+    try {
+      await saveNavbarSettings({ style });
+      invalidateNavbar();
+      toast({ title: "Navbar style updated" });
+    } catch (e: any) {
+      toast({ title: "Failed: " + e.message, variant: "destructive" });
+    } finally {
+      setSavingStyle(false);
+    }
+  };
 
   const fetchLinks = useCallback(async () => {
     setLoading(true);
