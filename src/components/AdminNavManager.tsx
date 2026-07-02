@@ -129,6 +129,33 @@ const AdminNavManager = () => {
         </p>
       </div>
 
+      <div className="border border-border p-4 mb-6">
+        <h3 className="text-sm font-medium uppercase tracking-wider mb-1">Navbar Style</h3>
+        <p className="text-xs text-muted-foreground mb-3">
+          Choose how the top navigation bar looks across the site.
+        </p>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+          {NAVBAR_STYLE_OPTIONS.map((opt) => {
+            const active = navbarSettings?.style === opt.value;
+            return (
+              <button
+                key={opt.value}
+                disabled={savingStyle}
+                onClick={() => updateStyle(opt.value)}
+                className={`text-left p-3 border transition-colors ${
+                  active
+                    ? "border-primary bg-primary/5"
+                    : "border-border hover:border-muted-foreground"
+                }`}
+              >
+                <div className="text-sm font-medium">{opt.label}</div>
+                <div className="text-xs text-muted-foreground mt-0.5">{opt.hint}</div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       <div className="border border-border p-4 mb-6 grid sm:grid-cols-[1fr_2fr_auto] gap-3 items-end">
         <div>
           <label className="block text-xs uppercase tracking-wider text-muted-foreground mb-1">Label</label>
