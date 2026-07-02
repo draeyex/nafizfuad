@@ -7,14 +7,14 @@ import ChatBot from "@/components/ChatBot";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import { useScrollSpy, type SpyEntry } from "@/hooks/useScrollSpy";
 
-const SPY_ENTRIES: SpyEntry[] = [
-  { id: "home", path: "/home" },
-  { id: "about", path: "/about" },
-  { id: "projects", path: "/project" },
-  { id: "awards", path: "/awards" },
-  { id: "services", path: "/services" },
-  { id: "videos", path: "/films-walkthroughs" },
-  { id: "contact", path: "/contact" },
+const SPY_ENTRIES: (SpyEntry & { title: string })[] = [
+  { id: "home", path: "/home", title: "Nafiz Fuad | Home" },
+  { id: "about", path: "/about", title: "Nafiz Fuad | About" },
+  { id: "projects", path: "/project", title: "Nafiz Fuad | Projects" },
+  { id: "awards", path: "/awards", title: "Nafiz Fuad | Awards" },
+  { id: "services", path: "/services", title: "Nafiz Fuad | Services" },
+  { id: "videos", path: "/films-walkthroughs", title: "Nafiz Fuad | Films & Walkthroughs" },
+  { id: "contact", path: "/contact", title: "Nafiz Fuad | Contact" },
 ];
 
 const Index = () => {
