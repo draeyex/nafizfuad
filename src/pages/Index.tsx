@@ -26,6 +26,12 @@ const Index = () => {
   const { pathname } = useLocation();
   const lastNavPath = useRef<string | null>(null);
 
+  // Keep tab title synced with scrolled section
+  useEffect(() => {
+    const entry = SPY_ENTRIES.find((e) => e.id === activeId);
+    if (entry) document.title = entry.title;
+  }, [activeId]);
+
   // Scroll to the section matching the current route (initial load + real navigations).
   useEffect(() => {
     if (loading) return;
