@@ -88,6 +88,8 @@ const Navbar = () => {
         <button
           onClick={() => setIsOpen(!isOpen)}
           aria-label="Toggle menu"
+          aria-expanded={isOpen}
+          className="inline-flex items-center justify-center h-11 w-11 -mr-2 rounded-md hover:bg-foreground/5 active:bg-foreground/10 transition-colors"
         >
           {isOpen ? <X size={22} /> : <Menu size={22} />}
         </button>
@@ -104,7 +106,7 @@ const Navbar = () => {
             <ul className="flex flex-col items-center py-6 gap-2">
               {visibleLinks.map((link) => {
                 const active = activePath === link.href;
-                const base = "text-xs tracking-widest uppercase px-6 py-2 block transition-all duration-300 ease-in-out";
+                const base = "text-xs tracking-widest uppercase px-6 py-3 min-h-11 flex items-center justify-center transition-all duration-300 ease-in-out";
                 const activeCls = isDarkStyle
                   ? "bg-white text-neutral-900"
                   : "bg-foreground text-background";
