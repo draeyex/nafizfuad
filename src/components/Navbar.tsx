@@ -77,8 +77,11 @@ const Navbar = () => {
     ? "bg-neutral-900 border-b border-neutral-800 text-white"
     : "bg-background border-b border-border text-foreground";
 
+  // Dynamic-hero always renders fully transparent regardless of the opacity slider,
+  // which only governs the "transparent" style and non-hero fallback.
+  const effectiveOpacity = dynamicIsTransparent ? 0 : transparentOpacity;
   const navStyle = isTransparentState
-    ? { backgroundColor: `hsl(var(--background) / ${transparentOpacity})` }
+    ? { backgroundColor: `hsl(var(--background) / ${effectiveOpacity})` }
     : undefined;
 
   return (
