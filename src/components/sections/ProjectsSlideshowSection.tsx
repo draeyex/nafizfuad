@@ -181,24 +181,25 @@ function Slideshow({
       />
 
       {showTitle && active && (
-        <div className="absolute inset-x-0 bottom-0 z-10 p-8 lg:p-16 text-white">
+        <div className="absolute inset-x-0 bottom-0 z-10 px-5 pb-20 pt-8 sm:p-8 lg:p-16 text-white pointer-events-none">
           <motion.div
             key={(active as any).id + "-title"}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7 }}
+            className="pointer-events-auto max-w-[calc(100%-4.5rem)] sm:max-w-none"
           >
-            <p className="text-[11px] tracking-[0.4em] uppercase opacity-70 mb-3">
+            <p className="text-[10px] sm:text-[11px] tracking-[0.3em] sm:tracking-[0.4em] uppercase opacity-70 mb-2 sm:mb-3">
               {active.category} {active.year ? `· ${active.year}` : ""}
             </p>
             <Link
               to={`/projects/${active.slug}`}
-              className="block text-4xl md:text-6xl lg:text-7xl font-extralight tracking-tight hover:opacity-80 transition-opacity"
+              className="block text-2xl sm:text-4xl md:text-6xl lg:text-7xl font-extralight tracking-tight hover:opacity-80 transition-opacity break-words"
             >
               {active.title}
             </Link>
             {active.location && (
-              <p className="mt-3 text-sm opacity-70">{active.location}</p>
+              <p className="mt-2 sm:mt-3 text-xs sm:text-sm opacity-70">{active.location}</p>
             )}
           </motion.div>
         </div>

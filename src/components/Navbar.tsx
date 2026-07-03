@@ -15,6 +15,8 @@ const Navbar = () => {
   const { data: links = [] } = useNavLinks();
   const { data: settings } = useNavbarSettings();
   const style: NavbarStyle = settings?.style ?? "transparent";
+  const transparentOpacity = Math.max(0, Math.min(1, settings?.transparent_opacity ?? 0));
+  const onHome = location.pathname === "/home" || location.pathname === "/";
 
   // Desktop: collapse on scroll
   useEffect(() => {
@@ -49,6 +51,10 @@ const Navbar = () => {
     }
   };
 
+  // Dynamic mode is transparent only on the Home hero (route "/home" and not scrolled).
+  const dynamicIsTransparent = style === "dynamic" && onHome && !scrolled;
+  const isTransparentState = style === "transparent" || dynamicIsTransparent;
+
   const navClass = (() => {
     switch (style) {
       case "solid-dark":
@@ -56,12 +62,12 @@ const Navbar = () => {
       case "solid-black":
         return "bg-black text-white border-b border-neutral-900";
       case "dynamic":
-        return scrolled
-          ? "bg-background/90 backdrop-blur-md border-b border-border text-foreground"
-          : "bg-transparent text-foreground border-b border-transparent";
+        return dynamicIsTransparent
+          ? "text-foreground border-b border-transparent"
+          : "bg-background/90 backdrop-blur-md border-b border-border text-foreground";
       case "transparent":
       default:
-        return "bg-transparent text-foreground border-b border-transparent";
+        return "text-foreground border-b border-transparent";
     }
   })();
 
@@ -70,8 +76,15 @@ const Navbar = () => {
     ? "bg-neutral-900 border-b border-neutral-800 text-white"
     : "bg-background border-b border-border text-foreground";
 
+  const navStyle = isTransparentState
+    ? { backgroundColor: `hsl(var(--background) / ${transparentOpacity})` }
+    : undefined;
+
   return (
-    <nav className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-300 ${navClass}`}>
+    <nav
+      className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-300 ${navClass}`}
+      style={navStyle}
+    >
       <div className="container mx-auto px-6 lg:px-12 flex items-center justify-between h-16">
         <a
           href="/home"

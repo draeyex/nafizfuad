@@ -5,9 +5,10 @@ export type NavbarStyle = "transparent" | "dynamic" | "solid-dark" | "solid-blac
 
 export type NavbarSettings = {
   style: NavbarStyle;
+  transparent_opacity?: number; // 0..1 background opacity for transparent/dynamic-top state
 };
 
-const DEFAULT_NAVBAR: NavbarSettings = { style: "transparent" };
+const DEFAULT_NAVBAR: NavbarSettings = { style: "transparent", transparent_opacity: 0 };
 
 export function useNavbarSettings() {
   return useQuery({
