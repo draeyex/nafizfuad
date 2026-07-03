@@ -169,6 +169,29 @@ const AdminNavManager = () => {
             );
           })}
         </div>
+
+        <div className="mt-4 pt-4 border-t border-border">
+          <label className="block text-sm font-medium mb-1">
+            Transparent Background Opacity
+          </label>
+          <p className="text-xs text-muted-foreground mb-2">
+            Controls the navbar background opacity in Transparent mode, and on the Home hero when in Dynamic mode. 0 = fully transparent, 1 = fully solid.
+          </p>
+          <div className="flex items-center gap-3">
+            <input
+              type="range"
+              min={0}
+              max={1}
+              step={0.05}
+              value={navbarSettings?.transparent_opacity ?? 0}
+              onChange={(e) => updateOpacity(parseFloat(e.target.value))}
+              className="flex-1"
+            />
+            <span className="text-sm tabular-nums w-12 text-right">
+              {Math.round((navbarSettings?.transparent_opacity ?? 0) * 100)}%
+            </span>
+          </div>
+        </div>
       </div>
 
       <div className="border border-border p-4 mb-6 grid sm:grid-cols-[1fr_2fr_auto] gap-3 items-end">
