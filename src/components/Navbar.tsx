@@ -16,7 +16,6 @@ const Navbar = () => {
   const { data: settings } = useNavbarSettings();
   const style: NavbarStyle = settings?.style ?? "transparent";
   const transparentOpacity = Math.max(0, Math.min(1, settings?.transparent_opacity ?? 0));
-  const onHome = location.pathname === "/home" || location.pathname === "/";
 
   // Desktop: collapse on scroll
   useEffect(() => {
@@ -51,8 +50,10 @@ const Navbar = () => {
     }
   };
 
-  // Dynamic mode is transparent only on the Home hero (route "/home" and not scrolled).
-  const dynamicIsTransparent = style === "dynamic" && onHome && !scrolled;
+  // Dynamic mode is transparent only while the Home hero is in view (top of the single-page layout).
+  // We use scroll position instead of react-router pathname because in-page scroll spy updates
+  // the URL via history.replaceState, which doesn't re-render react-router's useLocation.
+  const dynamicIsTransparent = style === "dynamic" && !scrolled;
   const isTransparentState = style === "transparent" || dynamicIsTransparent;
 
   const navClass = (() => {
@@ -76,8 +77,11 @@ const Navbar = () => {
     ? "bg-neutral-900 border-b border-neutral-800 text-white"
     : "bg-background border-b border-border text-foreground";
 
+  // Dynamic-hero always renders fully transparent regardless of the opacity slider,
+  // which only governs the "transparent" style and non-hero fallback.
+  const effectiveOpacity = dynamicIsTransparent ? 0 : transparentOpacity;
   const navStyle = isTransparentState
-    ? { backgroundColor: `hsl(var(--background) / ${transparentOpacity})` }
+    ? { backgroundColor: `hsl(var(--background) / ${effectiveOpacity})` }
     : undefined;
 
   return (
