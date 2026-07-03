@@ -15,6 +15,8 @@ const Navbar = () => {
   const { data: links = [] } = useNavLinks();
   const { data: settings } = useNavbarSettings();
   const style: NavbarStyle = settings?.style ?? "transparent";
+  const transparentOpacity = Math.max(0, Math.min(1, settings?.transparent_opacity ?? 0));
+  const onHome = location.pathname === "/home" || location.pathname === "/";
 
   // Desktop: collapse on scroll
   useEffect(() => {
