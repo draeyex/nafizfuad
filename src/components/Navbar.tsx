@@ -50,8 +50,10 @@ const Navbar = () => {
     }
   };
 
-  // Dynamic mode is transparent only on the Home hero (route "/home" and not scrolled).
-  const dynamicIsTransparent = style === "dynamic" && onHome && !scrolled;
+  // Dynamic mode is transparent only while the Home hero is in view (top of the single-page layout).
+  // We use scroll position instead of react-router pathname because in-page scroll spy updates
+  // the URL via history.replaceState, which doesn't re-render react-router's useLocation.
+  const dynamicIsTransparent = style === "dynamic" && !scrolled;
   const isTransparentState = style === "transparent" || dynamicIsTransparent;
 
   const navClass = (() => {
