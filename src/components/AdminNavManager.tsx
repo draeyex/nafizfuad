@@ -42,13 +42,28 @@ const AdminNavManager = () => {
   const updateStyle = async (style: NavbarStyle) => {
     setSavingStyle(true);
     try {
-      await saveNavbarSettings({ style });
+      await saveNavbarSettings({
+        style,
+        transparent_opacity: navbarSettings?.transparent_opacity ?? 0,
+      });
       invalidateNavbar();
       toast({ title: "Navbar style updated" });
     } catch (e: any) {
       toast({ title: "Failed: " + e.message, variant: "destructive" });
     } finally {
       setSavingStyle(false);
+    }
+  };
+
+  const updateOpacity = async (value: number) => {
+    try {
+      await saveNavbarSettings({
+        style: navbarSettings?.style ?? "transparent",
+        transparent_opacity: value,
+      });
+      invalidateNavbar();
+    } catch (e: any) {
+      toast({ title: "Failed: " + e.message, variant: "destructive" });
     }
   };
 
