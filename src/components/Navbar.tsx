@@ -29,14 +29,29 @@ const Navbar = () => {
     return () => window.removeEventListener("scroll", handleScroll);
   }, [isMobile, location.pathname]);
 
-  // Track scrolled state for dynamic style
+  // Track whether the Home hero is currently at the top of the viewport (dynamic mode).
+  const [homeInView, setHomeInView] = useState(true);
   useEffect(() => {
     if (style !== "dynamic") return;
-    const onScroll = () => setScrolled((window.scrollY || 0) > 40);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [style]);
+    const check = () => {
+      const home = document.getElementById("home");
+      if (!home) {
+        setHomeInView(false);
+        return;
+      }
+      const rect = home.getBoundingClientRect();
+      // Home is "in view" while its bottom is still below the navbar (64px).
+      setHomeInView(rect.bottom > 64);
+    };
+    check();
+    window.addEventListener("scroll", check, { passive: true });
+    window.addEventListener("resize", check);
+    return () => {
+      window.removeEventListener("scroll", check);
+      window.removeEventListener("resize", check);
+    };
+  }, [style, location.pathname]);
+
 
   const visibleLinks = links.filter((l) => l.visible);
   const activePath = location.pathname;
