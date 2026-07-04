@@ -42,15 +42,22 @@ const Index = () => {
     if (!entry) return;
 
     let tries = 0;
+    let raf = 0;
     const tick = () => {
       const el = document.getElementById(entry.id);
       if (el) {
-        el.scrollIntoView({ behavior: "smooth", block: "start" });
+        // Use window.scrollTo (with computed absolute top) instead of
+        // el.scrollIntoView — the latter silently no-ops in some layouts
+        // where an ancestor briefly changes size mid-navigation.
+        const top = window.scrollY + el.getBoundingClientRect().top;
+        window.scrollTo({ top, behavior: "smooth" });
       } else if (tries++ < 40) {
         window.setTimeout(tick, 120);
       }
     };
-    tick();
+    // Defer to next frame so any concurrent DOM/render work settles first.
+    raf = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(raf);
   }, [pathname, loading, entries]);
 
   return (
