@@ -8,7 +8,6 @@ import { useNavbarSettings, type NavbarStyle } from "@/hooks/useSiteSettings";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
   const isMobile = useIsMobile();
