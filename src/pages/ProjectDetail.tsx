@@ -114,11 +114,19 @@ const ProjectDetail = () => {
           </motion.div>
 
           <div className="space-y-4">
-            {(project.gallery || []).map((item: GalleryItem, i: number) => (
+            {gallery.map((item, i) => (
               <motion.figure key={i} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.6, delay: i * 0.06 }} className="cursor-pointer" onClick={() => setLightboxIndex(i + 1)}>
-                <div className="overflow-hidden bg-muted">
+                transition={{ duration: 0.6, delay: i * 0.06 }} className="cursor-pointer"
+                onClick={() => item.youtube_id ? setVideoItem(item) : setLightboxIndex(lightboxIndexFor(item))}>
+                <div className="relative overflow-hidden bg-muted">
                   <img src={optimizeCloudinaryUrl(item.src, 1600)} alt={item.caption || `${project.title} gallery image ${i + 1}`} className="w-full h-auto object-cover" loading={i > 1 ? "lazy" : "eager"} />
+                  {item.youtube_id && (
+                    <div className="absolute inset-0 flex items-center justify-center bg-black/20">
+                      <span className="flex items-center justify-center w-16 h-16 rounded-full bg-background/95 shadow-xl">
+                        <Play className="w-6 h-6 text-foreground fill-foreground ml-0.5" />
+                      </span>
+                    </div>
+                  )}
                 </div>
                 {item.caption && <figcaption className="mt-3 mb-8 text-sm text-muted-foreground tracking-wide">{item.caption}</figcaption>}
               </motion.figure>
