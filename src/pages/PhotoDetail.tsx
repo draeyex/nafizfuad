@@ -52,9 +52,10 @@ const PhotoDetail = () => {
     );
   }
 
+  const imageGallery = (photo.gallery as GalleryItem[]).filter((g) => !g.youtube_id);
   const allImages: GalleryItem[] = [
     ...(photo.image ? [{ src: photo.image, caption: photo.title }] : []),
-    ...photo.gallery,
+    ...imageGallery,
   ];
 
   return (
