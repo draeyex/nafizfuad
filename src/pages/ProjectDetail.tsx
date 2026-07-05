@@ -139,6 +139,9 @@ const ProjectDetail = () => {
       {lightboxIndex !== null && (
         <Lightbox images={allImages} currentIndex={lightboxIndex} onClose={() => setLightboxIndex(null)} onNavigate={setLightboxIndex} />
       )}
+      {videoItem?.youtube_id && (
+        <VideoModal youtubeId={videoItem.youtube_id} title={videoItem.caption || project.title} onClose={() => setVideoItem(null)} />
+      )}
     </div>
   );
 };
