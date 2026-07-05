@@ -119,6 +119,26 @@ const Admin = () => {
   const [editingPhoto, setEditingPhoto] = useState<typeof emptyPhoto | null>(null);
   const [editingPhotoId, setEditingPhotoId] = useState<string | null>(null);
 
+  // Ad-hoc YouTube URL inputs for gallery-attached videos
+  const [projectYtUrl, setProjectYtUrl] = useState("");
+  const [awardYtUrl, setAwardYtUrl] = useState("");
+  const [photoYtUrl, setPhotoYtUrl] = useState("");
+
+  const addYoutubeItem = (
+    url: string,
+    current: GalleryItem[],
+    onUpdate: (next: GalleryItem[]) => void,
+    resetUrl: () => void,
+  ) => {
+    const id = extractYoutubeId(url.trim());
+    if (!id) {
+      toast({ title: "Invalid YouTube URL", variant: "destructive" });
+      return;
+    }
+    onUpdate([...current, { src: youtubeThumbnail(id, "max"), caption: "", youtube_id: id }]);
+    resetUrl();
+  };
+
   // Categories
   const [categories, setCategories] = useState<string[]>([]);
   const [newCategoryName, setNewCategoryName] = useState("");
