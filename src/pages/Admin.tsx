@@ -20,7 +20,7 @@ type ContactMessage = {
   id: string; name: string; email: string; phone: string | null; message: string; created_at: string;
 };
 type Credit = { label: string; value: string };
-type GalleryItem = { src: string; caption: string; public_id?: string };
+type GalleryItem = { src: string; caption: string; public_id?: string; youtube_id?: string };
 
 type DbProject = {
   id: string; title: string; slug: string; description: string; long_description: string | null;
