@@ -1,20 +1,22 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { optimizeCloudinaryUrl } from "@/lib/cloudinary";
 import { motion } from "framer-motion";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Play } from "lucide-react";
 import { getPhotoBySlug } from "@/data/photos";
 import { usePhoto } from "@/hooks/useContentQueries";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Lightbox from "@/components/Lightbox";
+import VideoModal from "@/components/VideoModal";
 import { useMemo, useState, useEffect } from "react";
 
-type GalleryItem = { src: string; caption?: string };
+type GalleryItem = { src: string; caption?: string; youtube_id?: string };
 
 const PhotoDetail = () => {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [videoItem, setVideoItem] = useState<GalleryItem | null>(null);
   const { data, isLoading } = usePhoto(slug);
 
   const photo = useMemo(() => {
@@ -50,9 +52,10 @@ const PhotoDetail = () => {
     );
   }
 
+  const imageGallery = (photo.gallery as GalleryItem[]).filter((g) => !g.youtube_id);
   const allImages: GalleryItem[] = [
     ...(photo.image ? [{ src: photo.image, caption: photo.title }] : []),
-    ...photo.gallery,
+    ...imageGallery,
   ];
 
   return (
@@ -85,11 +88,19 @@ const PhotoDetail = () => {
 
           {photo.gallery.length > 0 && (
             <div className="grid grid-cols-2 gap-4">
-              {photo.gallery.map((img, j) => (
+              {(photo.gallery as GalleryItem[]).map((img, j) => (
                 <motion.figure key={j} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 0.6, delay: j * 0.06 }} className="cursor-pointer" onClick={() => setLightboxIndex((photo.image ? 1 : 0) + j)}>
-                  <div className="overflow-hidden bg-muted">
+                  transition={{ duration: 0.6, delay: j * 0.06 }} className="cursor-pointer"
+                  onClick={() => img.youtube_id ? setVideoItem(img) : setLightboxIndex((photo.image ? 1 : 0) + imageGallery.indexOf(img))}>
+                  <div className="relative overflow-hidden bg-muted">
                     <img src={optimizeCloudinaryUrl(img.src, 1600)} alt={img.caption || `${photo.title} — image ${j + 1}`} className="w-full h-auto object-cover" loading="lazy" />
+                    {img.youtube_id && (
+                      <div className="absolute inset-0 flex items-center justify-center bg-black/20">
+                        <span className="flex items-center justify-center w-14 h-14 rounded-full bg-background/95 shadow-xl">
+                          <Play className="w-5 h-5 text-foreground fill-foreground ml-0.5" />
+                        </span>
+                      </div>
+                    )}
                   </div>
                   {img.caption && <figcaption className="mt-2 text-xs text-muted-foreground">{img.caption}</figcaption>}
                 </motion.figure>
@@ -103,6 +114,9 @@ const PhotoDetail = () => {
       {lightboxIndex !== null && allImages.length > 0 && (
         <Lightbox images={allImages} currentIndex={lightboxIndex}
           onClose={() => setLightboxIndex(null)} onNavigate={setLightboxIndex} />
+      )}
+      {videoItem?.youtube_id && (
+        <VideoModal youtubeId={videoItem.youtube_id} title={videoItem.caption || photo.title} onClose={() => setVideoItem(null)} />
       )}
     </div>
   );

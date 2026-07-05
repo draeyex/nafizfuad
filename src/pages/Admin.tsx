@@ -10,6 +10,7 @@ import { projects as hardcodedProjects } from "@/data/projects";
 import { awards as hardcodedAwards } from "@/data/awards";
 import { photos as hardcodedPhotos } from "@/data/photos";
 import { uploadToCloudinary, deleteFromCloudinary } from "@/lib/cloudinary";
+import { extractYoutubeId, youtubeThumbnail } from "@/lib/youtube";
 import AnalyticsDashboard from "@/components/AnalyticsDashboard";
 import AdminVideosManager from "@/components/AdminVideosManager";
 import AdminPagesManager from "@/components/AdminPagesManager";
@@ -20,7 +21,7 @@ type ContactMessage = {
   id: string; name: string; email: string; phone: string | null; message: string; created_at: string;
 };
 type Credit = { label: string; value: string };
-type GalleryItem = { src: string; caption: string; public_id?: string };
+type GalleryItem = { src: string; caption: string; public_id?: string; youtube_id?: string };
 
 type DbProject = {
   id: string; title: string; slug: string; description: string; long_description: string | null;
@@ -117,6 +118,26 @@ const Admin = () => {
   // Photo editing
   const [editingPhoto, setEditingPhoto] = useState<typeof emptyPhoto | null>(null);
   const [editingPhotoId, setEditingPhotoId] = useState<string | null>(null);
+
+  // Ad-hoc YouTube URL inputs for gallery-attached videos
+  const [projectYtUrl, setProjectYtUrl] = useState("");
+  const [awardYtUrl, setAwardYtUrl] = useState("");
+  const [photoYtUrl, setPhotoYtUrl] = useState("");
+
+  const addYoutubeItem = (
+    url: string,
+    current: GalleryItem[],
+    onUpdate: (next: GalleryItem[]) => void,
+    resetUrl: () => void,
+  ) => {
+    const id = extractYoutubeId(url.trim());
+    if (!id) {
+      toast({ title: "Invalid YouTube URL", variant: "destructive" });
+      return;
+    }
+    onUpdate([...current, { src: youtubeThumbnail(id, "max"), caption: "", youtube_id: id }]);
+    resetUrl();
+  };
 
   // Categories
   const [categories, setCategories] = useState<string[]>([]);
@@ -1003,11 +1024,18 @@ const Admin = () => {
               </label>
             </div>
             <div>
-              <label className={labelClass}>Gallery Images</label>
+              <label className={labelClass}>Gallery (Images & YouTube Videos)</label>
               <div className="flex flex-wrap gap-2 mb-2">
                 {editingProject.gallery.map((g, i) => (
                   <div key={i} className="relative group">
-                    <img src={g.src} alt={g.caption || `Gallery ${i + 1}`} className="w-24 h-20 object-cover rounded" />
+                    <div className="relative w-24 h-20">
+                      <img src={g.src} alt={g.caption || `Gallery ${i + 1}`} className="w-24 h-20 object-cover rounded" />
+                      {g.youtube_id && (
+                        <div className="absolute inset-0 flex items-center justify-center bg-black/30 rounded pointer-events-none">
+                          <div className="w-6 h-6 rounded-full bg-white/90 flex items-center justify-center text-black text-[10px]">▶</div>
+                        </div>
+                      )}
+                    </div>
                     <button onClick={() => { if (g.public_id) deleteFromCloudinary([g.public_id]); setEditingProject({ ...editingProject, gallery: editingProject.gallery.filter((_, j) => j !== i) }); }}
                       className="absolute top-0.5 right-0.5 p-0.5 bg-destructive text-destructive-foreground rounded-full opacity-0 group-hover:opacity-100 transition-opacity"><X size={10} /></button>
                     <input value={g.caption} onChange={(e) => { const u = [...editingProject.gallery]; u[i] = { ...u[i], caption: e.target.value }; setEditingProject({ ...editingProject, gallery: u }); }}
@@ -1015,10 +1043,17 @@ const Admin = () => {
                   </div>
                 ))}
               </div>
-              <label className="inline-flex items-center gap-2 px-3 py-2 border border-border rounded cursor-pointer hover:bg-secondary transition-colors text-sm">
-                <Upload size={14} /> {uploading ? "Uploading..." : "Add Gallery Images"}
-                <input type="file" accept="image/*" multiple onChange={(e) => handleProjectImageUpload(e, "gallery")} className="hidden" disabled={uploading} />
-              </label>
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="inline-flex items-center gap-2 px-3 py-2 border border-border rounded cursor-pointer hover:bg-secondary transition-colors text-sm">
+                  <Upload size={14} /> {uploading ? "Uploading..." : "Add Gallery Images"}
+                  <input type="file" accept="image/*" multiple onChange={(e) => handleProjectImageUpload(e, "gallery")} className="hidden" disabled={uploading} />
+                </label>
+                <input value={projectYtUrl} onChange={(e) => setProjectYtUrl(e.target.value)} placeholder="Paste YouTube URL"
+                  className="flex-1 min-w-[200px] px-3 py-2 bg-transparent border border-border rounded text-sm focus:border-accent focus:outline-none" />
+                <button type="button"
+                  onClick={() => addYoutubeItem(projectYtUrl, editingProject.gallery, (g) => setEditingProject({ ...editingProject, gallery: g }), () => setProjectYtUrl(""))}
+                  className="px-3 py-2 border border-border rounded text-sm hover:bg-secondary transition-colors">Add Video</button>
+              </div>
             </div>
             <div>
               <label className={labelClass}>Credits</label>
@@ -1102,11 +1137,18 @@ const Admin = () => {
               </label>
             </div>
             <div>
-              <label className={labelClass}>Gallery Images</label>
+              <label className={labelClass}>Gallery (Images & YouTube Videos)</label>
               <div className="flex flex-wrap gap-2 mb-2">
                 {editingAward.gallery.map((g, i) => (
                   <div key={i} className="relative group">
-                    <img src={g.src} alt={g.caption || `Gallery ${i + 1}`} className="w-24 h-20 object-cover rounded" />
+                    <div className="relative w-24 h-20">
+                      <img src={g.src} alt={g.caption || `Gallery ${i + 1}`} className="w-24 h-20 object-cover rounded" />
+                      {g.youtube_id && (
+                        <div className="absolute inset-0 flex items-center justify-center bg-black/30 rounded pointer-events-none">
+                          <div className="w-6 h-6 rounded-full bg-white/90 flex items-center justify-center text-black text-[10px]">▶</div>
+                        </div>
+                      )}
+                    </div>
                     <button onClick={() => { if (g.public_id) deleteFromCloudinary([g.public_id]); setEditingAward({ ...editingAward, gallery: editingAward.gallery.filter((_, j) => j !== i) }); }}
                       className="absolute top-0.5 right-0.5 p-0.5 bg-destructive text-destructive-foreground rounded-full opacity-0 group-hover:opacity-100 transition-opacity"><X size={10} /></button>
                     <input value={g.caption} onChange={(e) => { const u = [...editingAward.gallery]; u[i] = { ...u[i], caption: e.target.value }; setEditingAward({ ...editingAward, gallery: u }); }}
@@ -1114,10 +1156,17 @@ const Admin = () => {
                   </div>
                 ))}
               </div>
-              <label className="inline-flex items-center gap-2 px-3 py-2 border border-border rounded cursor-pointer hover:bg-secondary transition-colors text-sm">
-                <Upload size={14} /> {uploading ? "Uploading..." : "Add Gallery Images"}
-                <input type="file" accept="image/*" multiple onChange={(e) => handleAwardImageUpload(e, "gallery")} className="hidden" disabled={uploading} />
-              </label>
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="inline-flex items-center gap-2 px-3 py-2 border border-border rounded cursor-pointer hover:bg-secondary transition-colors text-sm">
+                  <Upload size={14} /> {uploading ? "Uploading..." : "Add Gallery Images"}
+                  <input type="file" accept="image/*" multiple onChange={(e) => handleAwardImageUpload(e, "gallery")} className="hidden" disabled={uploading} />
+                </label>
+                <input value={awardYtUrl} onChange={(e) => setAwardYtUrl(e.target.value)} placeholder="Paste YouTube URL"
+                  className="flex-1 min-w-[200px] px-3 py-2 bg-transparent border border-border rounded text-sm focus:border-accent focus:outline-none" />
+                <button type="button"
+                  onClick={() => addYoutubeItem(awardYtUrl, editingAward.gallery, (g) => setEditingAward({ ...editingAward, gallery: g }), () => setAwardYtUrl(""))}
+                  className="px-3 py-2 border border-border rounded text-sm hover:bg-secondary transition-colors">Add Video</button>
+              </div>
             </div>
             <div className="flex gap-3 pt-4 border-t border-border">
               <button onClick={saveAward} disabled={!editingAward.title || !editingAward.organization || !editingAward.year}
@@ -1187,11 +1236,18 @@ const Admin = () => {
               </label>
             </div>
             <div>
-              <label className={labelClass}>Additional Images ({editingPhoto.gallery.length})</label>
+              <label className={labelClass}>Additional Media — Images & YouTube Videos ({editingPhoto.gallery.length})</label>
               <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-3">
                 {editingPhoto.gallery.map((g, i) => (
                   <div key={i} className="relative border border-border rounded p-2">
-                    <img src={g.src} alt="" className="w-full h-24 object-cover rounded mb-2" />
+                    <div className="relative w-full h-24 mb-2">
+                      <img src={g.src} alt="" className="w-full h-24 object-cover rounded" />
+                      {g.youtube_id && (
+                        <div className="absolute inset-0 flex items-center justify-center bg-black/30 rounded pointer-events-none">
+                          <div className="w-8 h-8 rounded-full bg-white/90 flex items-center justify-center text-black text-xs">▶</div>
+                        </div>
+                      )}
+                    </div>
                     <button onClick={() => { if (g.public_id) deleteFromCloudinary([g.public_id]); setEditingPhoto({ ...editingPhoto, gallery: editingPhoto.gallery.filter((_, j) => j !== i) }); }}
                       className="absolute top-1 right-1 p-1 bg-background/90 text-destructive rounded hover:bg-background"><X size={12} /></button>
                     <input value={g.caption} onChange={(e) => { const u = [...editingPhoto.gallery]; u[i] = { ...u[i], caption: e.target.value }; setEditingPhoto({ ...editingPhoto, gallery: u }); }}
@@ -1199,10 +1255,17 @@ const Admin = () => {
                   </div>
                 ))}
               </div>
-              <label className="inline-flex items-center gap-2 px-3 py-2 border border-border rounded cursor-pointer hover:bg-secondary transition-colors text-sm">
-                <Upload size={14} /> {uploading ? "Uploading..." : "Add Images (Multiple)"}
-                <input type="file" accept="image/*" multiple onChange={(e) => handlePhotoImageUpload(e, "gallery")} className="hidden" disabled={uploading} />
-              </label>
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="inline-flex items-center gap-2 px-3 py-2 border border-border rounded cursor-pointer hover:bg-secondary transition-colors text-sm">
+                  <Upload size={14} /> {uploading ? "Uploading..." : "Add Images (Multiple)"}
+                  <input type="file" accept="image/*" multiple onChange={(e) => handlePhotoImageUpload(e, "gallery")} className="hidden" disabled={uploading} />
+                </label>
+                <input value={photoYtUrl} onChange={(e) => setPhotoYtUrl(e.target.value)} placeholder="Paste YouTube URL"
+                  className="flex-1 min-w-[200px] px-3 py-2 bg-transparent border border-border rounded text-sm focus:border-accent focus:outline-none" />
+                <button type="button"
+                  onClick={() => addYoutubeItem(photoYtUrl, editingPhoto.gallery, (g) => setEditingPhoto({ ...editingPhoto, gallery: g }), () => setPhotoYtUrl(""))}
+                  className="px-3 py-2 border border-border rounded text-sm hover:bg-secondary transition-colors">Add Video</button>
+              </div>
             </div>
             <div className="flex gap-3 pt-4 border-t border-border">
               <button onClick={savePhoto} disabled={!editingPhoto.title || !editingPhoto.location || !editingPhoto.year || !editingPhoto.camera}
