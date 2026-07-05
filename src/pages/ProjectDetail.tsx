@@ -65,10 +65,13 @@ const ProjectDetail = () => {
   const descriptionText = project.longDescription || project.description;
   const isLongText = descriptionText.length > 300;
   const displayText = showFullDescription ? descriptionText : descriptionText.slice(0, 300);
+  const gallery = (project.gallery || []) as GalleryItem[];
+  const imageGallery = gallery.filter((g) => !g.youtube_id);
   const allImages = [
     { src: project.image, caption: project.title },
-    ...(project.gallery || []).map((g: GalleryItem) => ({ src: g.src, caption: g.caption })),
+    ...imageGallery.map((g) => ({ src: g.src, caption: g.caption })),
   ];
+  const lightboxIndexFor = (item: GalleryItem) => 1 + imageGallery.indexOf(item);
 
   return (
     <div className="min-h-screen bg-background">
