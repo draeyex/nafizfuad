@@ -16,6 +16,7 @@ const PhotoDetail = () => {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [videoItem, setVideoItem] = useState<GalleryItem | null>(null);
   const { data, isLoading } = usePhoto(slug);
 
   const photo = useMemo(() => {
