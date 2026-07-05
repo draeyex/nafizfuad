@@ -25,6 +25,7 @@ const ProjectDetail = () => {
   const navigate = useNavigate();
   const [showFullDescription, setShowFullDescription] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [videoItem, setVideoItem] = useState<GalleryItem | null>(null);
   const { data, isLoading } = useProject(slug);
 
   const project = useMemo(() => {
