@@ -1,15 +1,16 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { optimizeCloudinaryUrl } from "@/lib/cloudinary";
 import { motion } from "framer-motion";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Play } from "lucide-react";
 import { getProjectBySlug } from "@/data/projects";
 import { useProject } from "@/hooks/useContentQueries";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Lightbox from "@/components/Lightbox";
+import VideoModal from "@/components/VideoModal";
 import { useMemo, useState, useEffect } from "react";
 
-type GalleryItem = { src: string; caption: string };
+type GalleryItem = { src: string; caption: string; youtube_id?: string };
 type Credit = { label: string; value: string };
 
 const MetaRow = ({ label, value }: { label: string; value: string }) => (
