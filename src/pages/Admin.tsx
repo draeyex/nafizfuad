@@ -1024,11 +1024,18 @@ const Admin = () => {
               </label>
             </div>
             <div>
-              <label className={labelClass}>Gallery Images</label>
+              <label className={labelClass}>Gallery (Images & YouTube Videos)</label>
               <div className="flex flex-wrap gap-2 mb-2">
                 {editingProject.gallery.map((g, i) => (
                   <div key={i} className="relative group">
-                    <img src={g.src} alt={g.caption || `Gallery ${i + 1}`} className="w-24 h-20 object-cover rounded" />
+                    <div className="relative w-24 h-20">
+                      <img src={g.src} alt={g.caption || `Gallery ${i + 1}`} className="w-24 h-20 object-cover rounded" />
+                      {g.youtube_id && (
+                        <div className="absolute inset-0 flex items-center justify-center bg-black/30 rounded pointer-events-none">
+                          <div className="w-6 h-6 rounded-full bg-white/90 flex items-center justify-center text-black text-[10px]">▶</div>
+                        </div>
+                      )}
+                    </div>
                     <button onClick={() => { if (g.public_id) deleteFromCloudinary([g.public_id]); setEditingProject({ ...editingProject, gallery: editingProject.gallery.filter((_, j) => j !== i) }); }}
                       className="absolute top-0.5 right-0.5 p-0.5 bg-destructive text-destructive-foreground rounded-full opacity-0 group-hover:opacity-100 transition-opacity"><X size={10} /></button>
                     <input value={g.caption} onChange={(e) => { const u = [...editingProject.gallery]; u[i] = { ...u[i], caption: e.target.value }; setEditingProject({ ...editingProject, gallery: u }); }}
@@ -1036,10 +1043,17 @@ const Admin = () => {
                   </div>
                 ))}
               </div>
-              <label className="inline-flex items-center gap-2 px-3 py-2 border border-border rounded cursor-pointer hover:bg-secondary transition-colors text-sm">
-                <Upload size={14} /> {uploading ? "Uploading..." : "Add Gallery Images"}
-                <input type="file" accept="image/*" multiple onChange={(e) => handleProjectImageUpload(e, "gallery")} className="hidden" disabled={uploading} />
-              </label>
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="inline-flex items-center gap-2 px-3 py-2 border border-border rounded cursor-pointer hover:bg-secondary transition-colors text-sm">
+                  <Upload size={14} /> {uploading ? "Uploading..." : "Add Gallery Images"}
+                  <input type="file" accept="image/*" multiple onChange={(e) => handleProjectImageUpload(e, "gallery")} className="hidden" disabled={uploading} />
+                </label>
+                <input value={projectYtUrl} onChange={(e) => setProjectYtUrl(e.target.value)} placeholder="Paste YouTube URL"
+                  className="flex-1 min-w-[200px] px-3 py-2 bg-transparent border border-border rounded text-sm focus:border-accent focus:outline-none" />
+                <button type="button"
+                  onClick={() => addYoutubeItem(projectYtUrl, editingProject.gallery, (g) => setEditingProject({ ...editingProject, gallery: g }), () => setProjectYtUrl(""))}
+                  className="px-3 py-2 border border-border rounded text-sm hover:bg-secondary transition-colors">Add Video</button>
+              </div>
             </div>
             <div>
               <label className={labelClass}>Credits</label>
