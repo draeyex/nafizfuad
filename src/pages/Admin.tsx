@@ -10,6 +10,7 @@ import { projects as hardcodedProjects } from "@/data/projects";
 import { awards as hardcodedAwards } from "@/data/awards";
 import { photos as hardcodedPhotos } from "@/data/photos";
 import { uploadToCloudinary, deleteFromCloudinary } from "@/lib/cloudinary";
+import { extractYoutubeId, youtubeThumbnail } from "@/lib/youtube";
 import AnalyticsDashboard from "@/components/AnalyticsDashboard";
 import AdminVideosManager from "@/components/AdminVideosManager";
 import AdminPagesManager from "@/components/AdminPagesManager";
