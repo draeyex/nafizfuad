@@ -76,24 +76,43 @@ const AwardDetail = () => {
           <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.2 }}
             className="text-muted-foreground leading-relaxed text-base mb-16 max-w-3xl">{award.description}</motion.p>
 
-          <div className="grid grid-cols-2 gap-4">
-            {award.gallery.map((img: GalleryItem, j: number) => (
-              <motion.figure key={j} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.6, delay: j * 0.06 }} className="cursor-pointer" onClick={() => setLightboxIndex(j)}>
-                <div className="overflow-hidden bg-muted">
-                  <img src={optimizeCloudinaryUrl(img.src, 1600)} alt={`${award.title} — ${img.caption}`} className="w-full h-auto object-cover" loading="lazy" />
+          {(() => {
+            const gallery = award.gallery as GalleryItem[];
+            const imageGallery = gallery.filter((g) => !g.youtube_id);
+            return (
+              <>
+                <div className="grid grid-cols-2 gap-4">
+                  {gallery.map((img, j) => (
+                    <motion.figure key={j} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }}
+                      transition={{ duration: 0.6, delay: j * 0.06 }} className="cursor-pointer"
+                      onClick={() => img.youtube_id ? setVideoItem(img) : setLightboxIndex(imageGallery.indexOf(img))}>
+                      <div className="relative overflow-hidden bg-muted">
+                        <img src={optimizeCloudinaryUrl(img.src, 1600)} alt={`${award.title} — ${img.caption}`} className="w-full h-auto object-cover" loading="lazy" />
+                        {img.youtube_id && (
+                          <div className="absolute inset-0 flex items-center justify-center bg-black/20">
+                            <span className="flex items-center justify-center w-14 h-14 rounded-full bg-background/95 shadow-xl">
+                              <Play className="w-5 h-5 text-foreground fill-foreground ml-0.5" />
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                      <figcaption className="mt-2 text-xs text-muted-foreground">{img.caption}</figcaption>
+                    </motion.figure>
+                  ))}
                 </div>
-                <figcaption className="mt-2 text-xs text-muted-foreground">{img.caption}</figcaption>
-              </motion.figure>
-            ))}
-          </div>
+              </>
+            );
+          })()}
         </div>
         <Footer />
       </div>
 
       {lightboxIndex !== null && (
-        <Lightbox images={award.gallery.map((g: GalleryItem) => ({ src: g.src, caption: g.caption }))}
+        <Lightbox images={(award.gallery as GalleryItem[]).filter((g) => !g.youtube_id).map((g) => ({ src: g.src, caption: g.caption }))}
           currentIndex={lightboxIndex} onClose={() => setLightboxIndex(null)} onNavigate={setLightboxIndex} />
+      )}
+      {videoItem?.youtube_id && (
+        <VideoModal youtubeId={videoItem.youtube_id} title={videoItem.caption || award.title} onClose={() => setVideoItem(null)} />
       )}
     </div>
   );
