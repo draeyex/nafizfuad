@@ -1342,6 +1342,11 @@ const Admin = () => {
                 <button type="button"
                   onClick={() => addYoutubeItem(photoYtUrl, editingPhoto.gallery, (g) => setEditingPhoto({ ...editingPhoto, gallery: g }), () => setPhotoYtUrl(""))}
                   className="px-3 py-2 border border-border rounded text-sm hover:bg-secondary transition-colors">Add Video</button>
+                <button type="button" disabled={generatingCaptions || editingPhoto.gallery.length === 0}
+                  onClick={() => generateCaptions("photo", editingPhoto.gallery, { title: editingPhoto.title, location: editingPhoto.location, year: editingPhoto.year, description: editingPhoto.description }, (g) => setEditingPhoto({ ...editingPhoto, gallery: g }), false)}
+                  className="inline-flex items-center gap-1 px-3 py-2 border border-accent text-accent rounded text-sm hover:bg-accent/10 transition-colors disabled:opacity-50">
+                  <Sparkles size={14} /> {generatingCaptions ? "Generating..." : "AI Captions"}
+                </button>
               </div>
             </div>
             <div className="flex gap-3 pt-4 border-t border-border">
