@@ -30,5 +30,5 @@ export function getAdminContext(): AdminContext {
 
 export function subscribeAdminContext(fn: (ctx: AdminContext) => void) {
   listeners.add(fn);
-  return () => listeners.delete(fn);
+  return () => { listeners.delete(fn); };
 }
