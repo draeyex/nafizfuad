@@ -52,7 +52,7 @@ const AdminChatBot = () => {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ messages: allMessages }),
+        body: JSON.stringify({ messages: allMessages, pageContext: { path: location.pathname, admin: adminCtx } }),
       });
 
       if (!resp.ok || !resp.body) {
