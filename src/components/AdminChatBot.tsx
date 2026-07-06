@@ -2,7 +2,9 @@ import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Sparkles, X, Send, Loader2 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
+import { useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { getAdminContext, subscribeAdminContext, type AdminContext } from "@/lib/adminContext";
 
 type Msg = { role: "user" | "assistant"; content: string };
 
@@ -14,6 +16,10 @@ const AdminChatBot = () => {
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const location = useLocation();
+  const [adminCtx, setAdminCtx] = useState<AdminContext>(getAdminContext());
+
+  useEffect(() => subscribeAdminContext(setAdminCtx), []);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
@@ -46,7 +52,7 @@ const AdminChatBot = () => {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ messages: allMessages }),
+        body: JSON.stringify({ messages: allMessages, pageContext: { path: location.pathname, admin: adminCtx } }),
       });
 
       if (!resp.ok || !resp.body) {

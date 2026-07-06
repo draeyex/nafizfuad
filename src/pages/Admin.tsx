@@ -15,6 +15,8 @@ import AnalyticsDashboard from "@/components/AnalyticsDashboard";
 import AdminVideosManager from "@/components/AdminVideosManager";
 import AdminPagesManager from "@/components/AdminPagesManager";
 import AdminNavManager from "@/components/AdminNavManager";
+import { setAdminContext } from "@/lib/adminContext";
+import { Sparkles } from "lucide-react";
 
 
 type ContactMessage = {
@@ -302,6 +304,71 @@ const Admin = () => {
   useEffect(() => { if (authed && tab === "users") fetchUsers(); }, [authed, tab, fetchUsers]);
 
   const handleLogout = async () => { await supabase.auth.signOut(); navigate("/login"); };
+
+  // Publish current admin context so the AI assistant knows what the user is viewing/editing.
+  useEffect(() => {
+    let editing: any = null;
+    if (editingProject) editing = { kind: "project", id: editingProjectId, title: editingProject.title, slug: editingProject.slug, category: editingProject.category, location: editingProject.location, year: editingProject.year, description: editingProject.description, galleryCount: editingProject.gallery.length };
+    else if (editingAward) editing = { kind: "award", id: editingAwardId, title: editingAward.title, slug: editingAward.slug, year: editingAward.year, description: editingAward.description, galleryCount: editingAward.gallery.length };
+    else if (editingPhoto) editing = { kind: "photo", id: editingPhotoId, title: editingPhoto.title, slug: editingPhoto.slug, location: editingPhoto.location, year: editingPhoto.year, description: editingPhoto.description, galleryCount: editingPhoto.gallery.length };
+    setAdminContext({ tab, editing });
+  }, [tab, editingProject, editingProjectId, editingAward, editingAwardId, editingPhoto, editingPhotoId]);
+
+  // AI: auto-generate captions for gallery images.
+  const [generatingCaptions, setGeneratingCaptions] = useState(false);
+  const generateCaptions = async (
+    kind: "project" | "award" | "photo",
+    gallery: GalleryItem[],
+    meta: { title: string; category?: string; location?: string; year?: string; description?: string },
+    apply: (g: GalleryItem[]) => void,
+    overwrite: boolean,
+  ) => {
+    const targets = gallery
+      .map((g, i) => ({ i, g }))
+      .filter(({ g }) => !g.youtube_id && (overwrite || !g.caption?.trim()));
+    if (targets.length === 0) {
+      toast({ title: "No images need captions" });
+      return;
+    }
+    setGeneratingCaptions(true);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const token = session?.access_token;
+      if (!token) { toast({ title: "Not authenticated", variant: "destructive" }); return; }
+      const resp = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/admin-chat`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+          mode: "generate_captions",
+          payload: {
+            kind, meta,
+            images: targets.map(({ i, g }) => ({ index: i, src: g.src })),
+          },
+        }),
+      });
+      if (!resp.ok) {
+        const err = await resp.json().catch(() => ({ error: "Failed" }));
+        toast({ title: err.error || "Caption generation failed", variant: "destructive" });
+        return;
+      }
+      const data = await resp.json();
+      const captions: { index: number; caption: string }[] = data.captions || [];
+      const updated = [...gallery];
+      captions.forEach((c) => {
+        if (updated[c.index] && !updated[c.index].youtube_id) {
+          if (overwrite || !updated[c.index].caption?.trim()) {
+            updated[c.index] = { ...updated[c.index], caption: c.caption };
+          }
+        }
+      });
+      apply(updated);
+      toast({ title: `Applied ${captions.length} caption${captions.length === 1 ? "" : "s"}` });
+    } catch (e: any) {
+      toast({ title: "Error: " + (e?.message || "Unknown"), variant: "destructive" });
+    } finally {
+      setGeneratingCaptions(false);
+    }
+  };
 
   // Shared Cloudinary upload helper. Returns { url, public_id } or null on failure.
   const uploadImage = async (file: File, folder: string): Promise<{ url: string; public_id: string } | null> => {
@@ -1053,6 +1120,11 @@ const Admin = () => {
                 <button type="button"
                   onClick={() => addYoutubeItem(projectYtUrl, editingProject.gallery, (g) => setEditingProject({ ...editingProject, gallery: g }), () => setProjectYtUrl(""))}
                   className="px-3 py-2 border border-border rounded text-sm hover:bg-secondary transition-colors">Add Video</button>
+                <button type="button" disabled={generatingCaptions || editingProject.gallery.length === 0}
+                  onClick={() => generateCaptions("project", editingProject.gallery, { title: editingProject.title, category: editingProject.category, location: editingProject.location, year: editingProject.year, description: editingProject.description }, (g) => setEditingProject({ ...editingProject, gallery: g }), false)}
+                  className="inline-flex items-center gap-1 px-3 py-2 border border-accent text-accent rounded text-sm hover:bg-accent/10 transition-colors disabled:opacity-50">
+                  <Sparkles size={14} /> {generatingCaptions ? "Generating..." : "AI Captions"}
+                </button>
               </div>
             </div>
             <div>
@@ -1166,6 +1238,11 @@ const Admin = () => {
                 <button type="button"
                   onClick={() => addYoutubeItem(awardYtUrl, editingAward.gallery, (g) => setEditingAward({ ...editingAward, gallery: g }), () => setAwardYtUrl(""))}
                   className="px-3 py-2 border border-border rounded text-sm hover:bg-secondary transition-colors">Add Video</button>
+                <button type="button" disabled={generatingCaptions || editingAward.gallery.length === 0}
+                  onClick={() => generateCaptions("award", editingAward.gallery, { title: editingAward.title, year: editingAward.year, description: editingAward.description }, (g) => setEditingAward({ ...editingAward, gallery: g }), false)}
+                  className="inline-flex items-center gap-1 px-3 py-2 border border-accent text-accent rounded text-sm hover:bg-accent/10 transition-colors disabled:opacity-50">
+                  <Sparkles size={14} /> {generatingCaptions ? "Generating..." : "AI Captions"}
+                </button>
               </div>
             </div>
             <div className="flex gap-3 pt-4 border-t border-border">
@@ -1265,6 +1342,11 @@ const Admin = () => {
                 <button type="button"
                   onClick={() => addYoutubeItem(photoYtUrl, editingPhoto.gallery, (g) => setEditingPhoto({ ...editingPhoto, gallery: g }), () => setPhotoYtUrl(""))}
                   className="px-3 py-2 border border-border rounded text-sm hover:bg-secondary transition-colors">Add Video</button>
+                <button type="button" disabled={generatingCaptions || editingPhoto.gallery.length === 0}
+                  onClick={() => generateCaptions("photo", editingPhoto.gallery, { title: editingPhoto.title, location: editingPhoto.location, year: editingPhoto.year, description: editingPhoto.description }, (g) => setEditingPhoto({ ...editingPhoto, gallery: g }), false)}
+                  className="inline-flex items-center gap-1 px-3 py-2 border border-accent text-accent rounded text-sm hover:bg-accent/10 transition-colors disabled:opacity-50">
+                  <Sparkles size={14} /> {generatingCaptions ? "Generating..." : "AI Captions"}
+                </button>
               </div>
             </div>
             <div className="flex gap-3 pt-4 border-t border-border">
