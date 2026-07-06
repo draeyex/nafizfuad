@@ -15,6 +15,8 @@ import AnalyticsDashboard from "@/components/AnalyticsDashboard";
 import AdminVideosManager from "@/components/AdminVideosManager";
 import AdminPagesManager from "@/components/AdminPagesManager";
 import AdminNavManager from "@/components/AdminNavManager";
+import { setAdminContext } from "@/lib/adminContext";
+import { Sparkles } from "lucide-react";
 
 
 type ContactMessage = {
