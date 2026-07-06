@@ -16,6 +16,10 @@ const AdminChatBot = () => {
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const location = useLocation();
+  const [adminCtx, setAdminCtx] = useState<AdminContext>(getAdminContext());
+
+  useEffect(() => subscribeAdminContext(setAdminCtx), []);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
