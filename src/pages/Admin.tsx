@@ -756,7 +756,7 @@ const Admin = () => {
   const projectCategories = Array.from(new Set(projects.map(p => p.category).filter(Boolean)));
   const allCategories = Array.from(new Set([...categories, ...projectCategories])).sort();
 
-  const tabs: { key: TabType; label: string; icon?: React.ReactNode; count?: number }[] = [
+  const allTabs: { key: TabType; label: string; icon?: React.ReactNode; count?: number }[] = [
     { key: "analytics", label: "Analytics", icon: <BarChart3 size={14} /> },
     { key: "appearance", label: "Appearance", icon: <Palette size={14} /> },
     { key: "pages", label: "Pages", icon: <FileText size={14} /> },
@@ -769,7 +769,8 @@ const Admin = () => {
     { key: "videos", label: "Videos", icon: <Video size={14} /> },
     { key: "users", label: "Users", icon: <Users size={14} /> },
     { key: "settings", label: "Settings", icon: <Settings size={14} /> },
-  ].filter((t) => permsLoading || can(t.key as PermissionArea));
+  ];
+  const tabs = allTabs.filter((t) => permsLoading || can(t.key));
 
 
   return (
