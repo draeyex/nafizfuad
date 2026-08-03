@@ -16,6 +16,8 @@ import AdminVideosManager from "@/components/AdminVideosManager";
 import AdminPagesManager from "@/components/AdminPagesManager";
 import AdminNavManager from "@/components/AdminNavManager";
 import AdminThemeManager from "@/components/AdminThemeManager";
+import UserPermissionsEditor from "@/components/UserPermissionsEditor";
+import { useMyPermissions, useUserPermissionsAdmin, type PermissionArea } from "@/hooks/usePermissions";
 import { setAdminContext } from "@/lib/adminContext";
 import { Sparkles } from "lucide-react";
 
@@ -303,6 +305,9 @@ const Admin = () => {
   }, [authed, syncHardcodedData, fetchAll]);
 
   useEffect(() => { if (authed && tab === "users") fetchUsers(); }, [authed, tab, fetchUsers]);
+
+  const { can, loading: permsLoading } = useMyPermissions();
+  const { map: permMap, toggle: togglePermission } = useUserPermissionsAdmin();
 
   const handleLogout = async () => { await supabase.auth.signOut(); navigate("/login"); };
 
@@ -764,7 +769,7 @@ const Admin = () => {
     { key: "videos", label: "Videos", icon: <Video size={14} /> },
     { key: "users", label: "Users", icon: <Users size={14} /> },
     { key: "settings", label: "Settings", icon: <Settings size={14} /> },
-  ];
+  ].filter((t) => permsLoading || can(t.key as PermissionArea));
 
 
   return (
@@ -1433,7 +1438,14 @@ const Admin = () => {
                             </button>
                           </>
                         )}
+                        </div>
                       </div>
+                      {!isSuperAdmin && isAdmin && (
+                        <UserPermissionsEditor
+                          granted={permMap[u.id] || []}
+                          onToggle={(perm, enabled) => togglePermission(u.id, perm, enabled)}
+                        />
+                      )}
                     </div>
                   );
                 })}
