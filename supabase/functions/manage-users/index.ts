@@ -111,6 +111,8 @@ serve(async (req) => {
         return new Response(JSON.stringify({ error: "user_id and role required" }), {
           status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
+      }
+
       if (await isProtectedUser(user_id)) {
         return new Response(JSON.stringify({ error: "Cannot modify a super-admin" }), {
           status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
