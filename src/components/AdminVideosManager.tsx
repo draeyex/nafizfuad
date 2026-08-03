@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import { Plus, Trash2, Edit2, X, Star } from "lucide-react";
-import { extractYoutubeId, youtubeThumbnail } from "@/lib/youtube";
+import { extractYoutubeId, youtubeThumbnail, handleThumbFallback } from "@/lib/youtube";
 import DeleteConfirmDialog from "@/components/DeleteConfirmDialog";
 
 type Video = {
@@ -146,7 +146,7 @@ const AdminVideosManager = () => {
               src={editing.thumbnail_url || youtubeThumbnail(previewId, "max")}
               alt="Preview"
               className="w-full h-full object-cover"
-              onError={(e) => ((e.target as HTMLImageElement).src = youtubeThumbnail(previewId, "hq"))}
+              onError={(e) => (handleThumbFallback(e, previewId))}
             />
           </div>
         )}
@@ -245,7 +245,7 @@ const AdminVideosManager = () => {
                   src={v.thumbnail_url || youtubeThumbnail(v.youtube_id, "max")}
                   alt={v.title}
                   className="w-full h-full object-cover"
-                  onError={(e) => ((e.target as HTMLImageElement).src = youtubeThumbnail(v.youtube_id, "hq"))}
+                  onError={(e) => (handleThumbFallback(e, v.youtube_id))}
                 />
                 {v.featured && (
                   <span className="absolute top-2 left-2 flex items-center gap-1 px-2 py-1 bg-background/90 text-xs rounded">

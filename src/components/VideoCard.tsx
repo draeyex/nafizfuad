@@ -1,5 +1,5 @@
 import { Play } from "lucide-react";
-import { youtubeThumbnail } from "@/lib/youtube";
+import { youtubeThumbnail, handleThumbFallback } from "@/lib/youtube";
 
 type Props = {
   title: string;
@@ -24,7 +24,7 @@ const VideoCard = ({ title, youtubeId, thumbnailUrl, description, onClick }: Pro
           loading="lazy"
           className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
           onError={(e) => {
-            (e.target as HTMLImageElement).src = youtubeThumbnail(youtubeId, "hq");
+            handleThumbFallback(e, youtubeId);
           }}
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-80 group-hover:opacity-100 transition-opacity" />

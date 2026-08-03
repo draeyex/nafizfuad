@@ -22,9 +22,10 @@ export default {
     },
     extend: {
       fontFamily: {
-        display: ["Roboto", "system-ui", "sans-serif"],
-        body: ["Roboto", "system-ui", "sans-serif"],
-        hero: ["Roboto", "system-ui", "sans-serif"],
+        display: ["var(--font-display)", "Roboto", "system-ui", "sans-serif"],
+        body: ["var(--font-body)", "Roboto", "system-ui", "sans-serif"],
+        hero: ["var(--font-hero)", "Roboto", "system-ui", "sans-serif"],
+        sans: ["var(--font-body)", "Roboto", "system-ui", "sans-serif"],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -72,9 +73,12 @@ export default {
         },
       },
       borderRadius: {
+        DEFAULT: "var(--radius)",
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
+        card: "var(--card-radius)",
+        image: "var(--image-radius)",
       },
       keyframes: {
         "accordion-down": {
