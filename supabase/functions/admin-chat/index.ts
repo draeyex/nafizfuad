@@ -8,7 +8,7 @@ const corsHeaders = {
 };
 
 const LOVABLE_AI_URL = "https://ai.gateway.lovable.dev/v1/chat/completions";
-const MODEL = "google/gemini-3-flash-preview";
+const MODEL = "google/gemini-3.6-flash";
 
 async function verifyAdmin(authHeader: string | null) {
   if (!authHeader) return { ok: false as const, error: "Unauthorized", client: null as any, user: null as any };
@@ -111,11 +111,10 @@ ${images.map((im: any) => `- index ${im.index}: ${im.src}`).join("\n")}`;
 
   const resp = await fetch(LOVABLE_AI_URL, {
     method: "POST",
-    headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, "Content-Type": "application/json" },
+    headers: { "Lovable-API-Key": LOVABLE_API_KEY, "Content-Type": "application/json" },
     body: JSON.stringify({
       model: MODEL,
       messages: messagesForModel,
-      response_format: { type: "json_object" },
     }),
   });
 
@@ -187,7 +186,7 @@ ${pageCtxStr}${cmsContext}`;
 
     const response = await fetch(LOVABLE_AI_URL, {
       method: "POST",
-      headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, "Content-Type": "application/json" },
+      headers: { "Lovable-API-Key": LOVABLE_API_KEY, "Content-Type": "application/json" },
       body: JSON.stringify({
         model: MODEL,
         messages: [{ role: "system", content: systemPrompt }, ...(body.messages || [])],

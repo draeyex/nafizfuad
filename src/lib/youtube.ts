@@ -34,3 +34,31 @@ export function youtubeEmbedUrl(id: string): string {
   });
   return `https://www.youtube-nocookie.com/embed/${id}?${params.toString()}`;
 }
+
+/**
+ * Ordered list of YouTube thumbnail URLs, highest quality first.
+ * `maxresdefault` only exists for HD uploads, so we fall back gracefully.
+ */
+export function youtubeThumbnailChain(id: string): string[] {
+  return [
+    `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`,
+    `https://i.ytimg.com/vi/${id}/sddefault.jpg`,
+    `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
+    `https://i.ytimg.com/vi/${id}/mqdefault.jpg`,
+  ];
+}
+
+/**
+ * <img onError> handler that walks down the quality chain until one loads.
+ * Works whether the image started as a custom thumbnail URL or a YouTube one.
+ */
+export function handleThumbFallback(
+  e: React.SyntheticEvent<HTMLImageElement>,
+  id: string,
+) {
+  const img = e.currentTarget;
+  const chain = youtubeThumbnailChain(id);
+  const idx = chain.indexOf(img.src);
+  const next = chain[idx + 1] ?? (idx === -1 ? chain[0] : undefined);
+  if (next && img.src !== next) img.src = next;
+}

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Play } from "lucide-react";
-import { youtubeEmbedUrl, youtubeThumbnail } from "@/lib/youtube";
+import { youtubeEmbedUrl, youtubeThumbnail, handleThumbFallback } from "@/lib/youtube";
 
 type Props = {
   youtubeId: string;
@@ -35,7 +35,7 @@ const VideoPlayer = ({ youtubeId, title, thumbnailUrl, className = "" }: Props) 
             className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
             onError={(e) => {
               // Fallback to hq if maxres missing
-              (e.target as HTMLImageElement).src = youtubeThumbnail(youtubeId, "hq");
+              handleThumbFallback(e, youtubeId);
             }}
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-black/20 group-hover:from-black/80 transition-colors" />

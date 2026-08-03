@@ -36,6 +36,28 @@
 
     --radius: 0.25rem;
 
+    /* Admin-editable theme tokens (overridden at runtime by ThemeProvider) */
+    --font-display: 'Roboto', system-ui, sans-serif;
+    --font-body: 'Roboto', system-ui, sans-serif;
+    --font-hero: 'Roboto', system-ui, sans-serif;
+    --base-font-size: 16px;
+    --heading-scale: 1;
+    --heading-weight: 300;
+    --body-weight: 400;
+    --heading-tracking: 0em;
+    --body-tracking: 0em;
+    --heading-line-height: 1.15;
+    --body-line-height: 1.6;
+    --heading-transform: none;
+    --heading-style: normal;
+    --card-radius: 0.5rem;
+    --image-radius: 0.25rem;
+    --card-border-width: 1px;
+    --card-padding: 1.25rem;
+    --grid-gap: 1.5rem;
+    --section-spacing: 6rem;
+    --card-shadow: none;
+
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 0 0% 26%;
     --sidebar-primary: 0 0% 10%;
@@ -101,6 +123,10 @@
     -webkit-font-smoothing: antialiased;
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
+    font-size: var(--base-font-size);
+    font-weight: var(--body-weight);
+    letter-spacing: var(--body-tracking);
+    line-height: var(--body-line-height);
   }
 
   /* Prevent iOS auto-zoom on input focus (font-size must be >=16px) */
@@ -126,6 +152,12 @@
 
   h1, h2, h3, h4, h5, h6 {
     @apply font-display;
+    font-weight: var(--heading-weight);
+    letter-spacing: var(--heading-tracking);
+    line-height: var(--heading-line-height);
+    text-transform: var(--heading-transform);
+    font-style: var(--heading-style);
+    font-size: calc(1em * var(--heading-scale));
   }
 
   @media (hover: none) and (pointer: coarse) {
@@ -159,5 +191,29 @@
   .cv-auto {
     content-visibility: auto;
     contain-intrinsic-size: 1px 800px;
+  }
+
+  /* Admin-controlled card / grid / section styling */
+  .themed-card {
+    border-radius: var(--card-radius);
+    border-width: var(--card-border-width);
+    border-style: solid;
+    border-color: hsl(var(--border));
+    padding: var(--card-padding);
+    box-shadow: var(--card-shadow);
+    background-color: hsl(var(--card));
+  }
+
+  .themed-grid {
+    gap: var(--grid-gap);
+  }
+
+  .themed-image {
+    border-radius: var(--image-radius);
+  }
+
+  .themed-section {
+    padding-top: var(--section-spacing);
+    padding-bottom: var(--section-spacing);
   }
 }

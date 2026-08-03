@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
-import { Trash2, Copy, ArrowLeft, RefreshCw, LogOut, Plus, Edit2, X, Upload, Shield, ShieldCheck, Settings, Users, Eye, EyeOff, ChevronDown, ChevronUp, BarChart3, Video, FileText } from "lucide-react";
+import { Trash2, Copy, ArrowLeft, RefreshCw, LogOut, Plus, Edit2, X, Upload, Shield, ShieldCheck, Settings, Users, Eye, EyeOff, ChevronDown, ChevronUp, BarChart3, Video, FileText, Palette } from "lucide-react";
 
 import { Link, useNavigate } from "react-router-dom";
 import DeleteConfirmDialog from "@/components/DeleteConfirmDialog";
@@ -15,6 +15,9 @@ import AnalyticsDashboard from "@/components/AnalyticsDashboard";
 import AdminVideosManager from "@/components/AdminVideosManager";
 import AdminPagesManager from "@/components/AdminPagesManager";
 import AdminNavManager from "@/components/AdminNavManager";
+import AdminThemeManager from "@/components/AdminThemeManager";
+import UserPermissionsEditor from "@/components/UserPermissionsEditor";
+import { useMyPermissions, useUserPermissionsAdmin, type PermissionArea } from "@/hooks/usePermissions";
 import { setAdminContext } from "@/lib/adminContext";
 import { Sparkles } from "lucide-react";
 
@@ -67,7 +70,7 @@ function toSlug(title: string): string {
   return title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 }
 
-type TabType = "analytics" | "messages" | "pages" | "navigation" | "about" | "projects" | "awards" | "photography" | "videos" | "users" | "settings";
+type TabType = "analytics" | "appearance" | "messages" | "pages" | "navigation" | "about" | "projects" | "awards" | "photography" | "videos" | "users" | "settings";
 
 type AboutBlock = {
   id: string;
@@ -302,6 +305,9 @@ const Admin = () => {
   }, [authed, syncHardcodedData, fetchAll]);
 
   useEffect(() => { if (authed && tab === "users") fetchUsers(); }, [authed, tab, fetchUsers]);
+
+  const { can, loading: permsLoading } = useMyPermissions();
+  const { map: permMap, toggle: togglePermission } = useUserPermissionsAdmin();
 
   const handleLogout = async () => { await supabase.auth.signOut(); navigate("/login"); };
 
@@ -750,8 +756,9 @@ const Admin = () => {
   const projectCategories = Array.from(new Set(projects.map(p => p.category).filter(Boolean)));
   const allCategories = Array.from(new Set([...categories, ...projectCategories])).sort();
 
-  const tabs: { key: TabType; label: string; icon?: React.ReactNode; count?: number }[] = [
+  const allTabs: { key: TabType; label: string; icon?: React.ReactNode; count?: number }[] = [
     { key: "analytics", label: "Analytics", icon: <BarChart3 size={14} /> },
+    { key: "appearance", label: "Appearance", icon: <Palette size={14} /> },
     { key: "pages", label: "Pages", icon: <FileText size={14} /> },
     { key: "navigation", label: "Navigation", icon: <Settings size={14} /> },
     { key: "messages", label: "Messages", count: messages.length },
@@ -763,6 +770,13 @@ const Admin = () => {
     { key: "users", label: "Users", icon: <Users size={14} /> },
     { key: "settings", label: "Settings", icon: <Settings size={14} /> },
   ];
+  const tabs = allTabs.filter((t) => permsLoading || can(t.key));
+
+  // If the signed-in user loses access to the active tab, fall back to the first allowed one.
+  useEffect(() => {
+    if (permsLoading || tabs.length === 0) return;
+    if (!tabs.some((t) => t.key === tab)) setTab(tabs[0].key);
+  }, [permsLoading, tabs, tab]);
 
 
   return (
@@ -799,6 +813,8 @@ const Admin = () => {
 
         {/* ===== MESSAGES TAB ===== */}
         {tab === "analytics" && <AnalyticsDashboard />}
+
+        {tab === "appearance" && <AdminThemeManager />}
 
         {tab === "pages" && <AdminPagesManager />}
 
@@ -1397,7 +1413,8 @@ const Admin = () => {
                   const isSuperAdmin = SUPER_ADMINS.includes(u.email?.toLowerCase() || "");
                   const isAdmin = u.roles.includes("admin");
                   return (
-                    <div key={u.id} className="border border-border rounded-lg p-4 bg-secondary/30 flex items-center gap-4">
+                    <div key={u.id} className="border border-border rounded-lg p-4 bg-secondary/30">
+                      <div className="flex items-center gap-4">
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
                           <p className="font-medium truncate">{u.email}</p>
@@ -1429,7 +1446,14 @@ const Admin = () => {
                             </button>
                           </>
                         )}
+                        </div>
                       </div>
+                      {!isSuperAdmin && isAdmin && (
+                        <UserPermissionsEditor
+                          granted={permMap[u.id] || []}
+                          onToggle={(perm, enabled) => togglePermission(u.id, perm, enabled)}
+                        />
+                      )}
                     </div>
                   );
                 })}
