@@ -1406,7 +1406,8 @@ const Admin = () => {
                   const isSuperAdmin = SUPER_ADMINS.includes(u.email?.toLowerCase() || "");
                   const isAdmin = u.roles.includes("admin");
                   return (
-                    <div key={u.id} className="border border-border rounded-lg p-4 bg-secondary/30 flex items-center gap-4">
+                    <div key={u.id} className="border border-border rounded-lg p-4 bg-secondary/30">
+                      <div className="flex items-center gap-4">
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
                           <p className="font-medium truncate">{u.email}</p>
