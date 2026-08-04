@@ -38,17 +38,9 @@ const SmoothScroll = () => {
 
     window.__lenis = lenis;
 
-    // Route programmatic native scrolls (used by section navigation) through Lenis
-    // so there is never a native/Lenis tug-of-war.
-    const nativeScrollTo = window.scrollTo.bind(window);
-    (window as any).scrollTo = (...args: any[]) => {
-      const opts = typeof args[0] === "object" ? args[0] : { top: args[1], left: args[0] };
-      if (opts && typeof opts.top === "number") {
-        lenis.scrollTo(opts.top, { immediate: opts.behavior === "instant" || opts.behavior === "auto" });
-        return;
-      }
-      nativeScrollTo(...(args as [any]));
-    };
+    // Native CSS smooth scrolling fights Lenis — disable it while Lenis is active.
+    const prevBehavior = document.documentElement.style.scrollBehavior;
+    document.documentElement.style.scrollBehavior = "auto";
 
     let raf = 0;
     const loop = (time: number) => {
@@ -67,7 +59,7 @@ const SmoothScroll = () => {
     return () => {
       document.removeEventListener("visibilitychange", onVisibility);
       cancelAnimationFrame(raf);
-      (window as any).scrollTo = nativeScrollTo;
+      document.documentElement.style.scrollBehavior = prevBehavior;
       lenis.destroy();
       window.__lenis = null;
     };

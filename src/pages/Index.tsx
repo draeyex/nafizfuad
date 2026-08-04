@@ -50,7 +50,9 @@ const Index = () => {
         // el.scrollIntoView — the latter silently no-ops in some layouts
         // where an ancestor briefly changes size mid-navigation.
         const top = window.scrollY + el.getBoundingClientRect().top;
-        window.scrollTo({ top, behavior: "smooth" });
+        const lenis = window.__lenis;
+        if (lenis) lenis.scrollTo(top);
+        else window.scrollTo({ top, behavior: "smooth" });
       } else if (tries++ < 40) {
         window.setTimeout(tick, 120);
       }
