@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
-import { Trash2, Copy, ArrowLeft, RefreshCw, LogOut, Plus, Edit2, X, Upload, Shield, ShieldCheck, Settings, Users, Eye, EyeOff, ChevronDown, ChevronUp, BarChart3, Video, FileText, Palette, MousePointer2 } from "lucide-react";
+import { Trash2, Copy, ArrowLeft, RefreshCw, LogOut, Plus, Edit2, X, Upload, Shield, ShieldCheck, Settings, Users, Eye, EyeOff, ChevronDown, ChevronUp, BarChart3, Video, FileText, Palette, MousePointer2, Star, Mail, Menu as MenuIcon, Image as ImageIcon } from "lucide-react";
 
 import { Link, useNavigate } from "react-router-dom";
 import DeleteConfirmDialog from "@/components/DeleteConfirmDialog";
@@ -113,6 +113,8 @@ const Admin = () => {
   const [loading, setLoading] = useState(true);
   const [authed, setAuthed] = useState(false);
   const [tab, setTab] = useState<TabType>("analytics");
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
   const [uploading, setUploading] = useState(false);
   const [currentUserEmail, setCurrentUserEmail] = useState("");
   const navigate = useNavigate();
@@ -770,59 +772,127 @@ const Admin = () => {
   const projectCategories = Array.from(new Set(projects.map(p => p.category).filter(Boolean)));
   const allCategories = Array.from(new Set([...categories, ...projectCategories])).sort();
 
-  const allTabs: { key: TabType; label: string; icon?: React.ReactNode; count?: number }[] = [
-    { key: "analytics", label: "Analytics", icon: <BarChart3 size={14} /> },
-    { key: "appearance", label: "Appearance", icon: <Palette size={14} /> },
-    { key: "pages", label: "Pages", icon: <FileText size={14} /> },
-    { key: "navigation", label: "Navigation", icon: <Settings size={14} /> },
-    { key: "scrolling", label: "Scrolling", icon: <MousePointer2 size={14} /> },
-    { key: "messages", label: "Messages", count: messages.length },
-    { key: "about", label: "About", count: aboutBlocks.length },
-    { key: "projects", label: "Projects", count: projects.length },
-    { key: "awards", label: "Awards", count: awards.length },
-    { key: "photography", label: "Photography", count: photos.length },
-    { key: "videos", label: "Videos", icon: <Video size={14} /> },
-    { key: "users", label: "Users", icon: <Users size={14} /> },
-    { key: "settings", label: "Settings", icon: <Settings size={14} /> },
+  const allTabs: { key: TabType; label: string; icon?: React.ReactNode; count?: number; group: string }[] = [
+    { key: "analytics", label: "Analytics", icon: <BarChart3 size={16} />, group: "Overview" },
+    { key: "appearance", label: "Appearance", icon: <Palette size={16} />, group: "Design" },
+    { key: "navigation", label: "Navigation", icon: <MousePointer2 size={16} />, group: "Design" },
+    { key: "scrolling", label: "Scrolling", icon: <MousePointer2 size={16} />, group: "Design" },
+    { key: "pages", label: "Pages", icon: <FileText size={16} />, group: "Content" },
+    { key: "about", label: "About", icon: <FileText size={16} />, count: aboutBlocks.length, group: "Content" },
+    { key: "projects", label: "Projects", icon: <FileText size={16} />, count: projects.length, group: "Content" },
+    { key: "awards", label: "Awards", icon: <Star size={16} />, count: awards.length, group: "Content" },
+    { key: "photography", label: "Photography", icon: <ImageIcon size={16} />, count: photos.length, group: "Content" },
+    { key: "videos", label: "Videos", icon: <Video size={16} />, group: "Content" },
+    { key: "messages", label: "Messages", icon: <Mail size={16} />, count: messages.length, group: "Inbox" },
+    { key: "users", label: "Users", icon: <Users size={16} />, group: "System" },
+    { key: "settings", label: "Settings", icon: <Settings size={16} />, group: "System" },
   ];
   const tabs = allTabs.filter((t) => allowedTabKeys.includes(t.key));
-
-
-
+  const groups = Array.from(new Set(tabs.map((t) => t.group)));
+  const activeTab = tabs.find((t) => t.key === tab);
 
   return (
-    <div className="min-h-screen bg-background text-foreground p-6 lg:p-12">
-      <div className="max-w-5xl mx-auto">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-8">
-          <div className="flex items-center gap-4">
-            <Link to="/" className="text-muted-foreground hover:text-foreground transition-colors"><ArrowLeft size={20} /></Link>
-            <h1 className="text-2xl font-display font-light">Admin Panel</h1>
+    <div className="min-h-screen bg-muted/30 text-foreground">
+      {sidebarOpen && (
+        <div
+          onClick={() => setSidebarOpen(false)}
+          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+          aria-hidden
+        />
+      )}
+
+      {/* ===== Sidebar ===== */}
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 w-64 bg-background border-r border-border flex flex-col transition-transform duration-200 lg:translate-x-0 ${
+          sidebarOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
+        <div className="h-16 flex items-center justify-between px-5 border-b border-border">
+          <Link to="/" className="font-display text-sm tracking-[0.2em] uppercase hover:opacity-70 transition-opacity">
+            Nafiz Fuad
+          </Link>
+          <button onClick={() => setSidebarOpen(false)} className="lg:hidden text-muted-foreground">
+            <X size={18} />
+          </button>
+        </div>
+
+        <nav className="flex-1 overflow-y-auto py-4 px-3 space-y-6">
+          {groups.map((g) => (
+            <div key={g}>
+              <p className="px-3 mb-2 text-[10px] uppercase tracking-[0.15em] text-muted-foreground/70">{g}</p>
+              <div className="space-y-0.5">
+                {tabs
+                  .filter((t) => t.group === g)
+                  .map((t) => (
+                    <button
+                      key={t.key}
+                      onClick={() => {
+                        setTab(t.key);
+                        setSidebarOpen(false);
+                      }}
+                      className={`w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-colors ${
+                        tab === t.key
+                          ? "bg-secondary text-foreground font-medium"
+                          : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
+                      }`}
+                    >
+                      <span className="shrink-0 opacity-80">{t.icon}</span>
+                      <span className="flex-1 text-left truncate">{t.label}</span>
+                      {t.count !== undefined && (
+                        <span className="text-[10px] tabular-nums px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
+                          {t.count}
+                        </span>
+                      )}
+                    </button>
+                  ))}
+              </div>
+            </div>
+          ))}
+        </nav>
+
+        <div className="border-t border-border p-3">
+          <div className="px-2 pb-2">
+            <p className="text-xs text-muted-foreground truncate">{currentUserEmail}</p>
           </div>
-          <div className="flex items-center gap-3">
-            <span className="text-xs text-muted-foreground hidden sm:block">{currentUserEmail}</span>
-            <button onClick={() => { syncHardcodedData().then(() => fetchAll()); }} className="p-2 border border-border rounded hover:bg-secondary transition-colors" title="Refresh & Sync">
+          <button
+            onClick={handleLogout}
+            className="w-full flex items-center gap-2 px-3 py-2 rounded-md text-sm text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
+          >
+            <LogOut size={16} /> Sign out
+          </button>
+        </div>
+      </aside>
+
+      {/* ===== Main ===== */}
+      <div className="lg:pl-64 min-h-screen flex flex-col">
+        <header className="sticky top-0 z-30 h-16 bg-background/90 backdrop-blur border-b border-border flex items-center gap-3 px-4 lg:px-8">
+          <button onClick={() => setSidebarOpen(true)} className="lg:hidden p-2 -ml-2 text-muted-foreground">
+            <MenuIcon size={20} />
+          </button>
+          <div className="min-w-0">
+            <h1 className="text-base font-medium truncate">{activeTab?.label ?? "Dashboard"}</h1>
+            <p className="text-[11px] text-muted-foreground hidden sm:block">Admin Panel</p>
+          </div>
+          <div className="ml-auto flex items-center gap-2">
+            <Link
+              to="/"
+              className="hidden sm:flex items-center gap-1.5 px-3 py-2 text-xs border border-border rounded hover:bg-secondary transition-colors"
+            >
+              <ArrowLeft size={14} /> View site
+            </Link>
+            <button
+              onClick={() => { syncHardcodedData().then(() => fetchAll()); }}
+              className="p-2 border border-border rounded hover:bg-secondary transition-colors"
+              title="Refresh & Sync"
+            >
               <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
             </button>
-            <button onClick={handleLogout} className="p-2 border border-border rounded hover:bg-secondary transition-colors" title="Logout">
-              <LogOut size={16} />
-            </button>
           </div>
-        </div>
+        </header>
 
-        {/* Tabs */}
-        <div className="flex gap-4 mb-8 border-b border-border overflow-x-auto">
-          {tabs.map((t) => (
-            <button key={t.key} onClick={() => setTab(t.key)}
-              className={`pb-3 text-sm tracking-wider uppercase whitespace-nowrap transition-colors flex items-center gap-1.5 ${tab === t.key ? "border-b-2 border-accent text-foreground" : "text-muted-foreground hover:text-foreground"}`}
-            >
-              {t.icon}
-              {t.label}{t.count !== undefined ? ` (${t.count})` : ""}
-            </button>
-          ))}
-        </div>
+        <main className="flex-1 p-4 sm:p-6 lg:p-8">
+          <div className="max-w-6xl mx-auto bg-background border border-border rounded-lg p-5 sm:p-7">
 
-        {/* ===== MESSAGES TAB ===== */}
         {tab === "analytics" && <AnalyticsDashboard />}
 
         {tab === "appearance" && <AdminThemeManager />}
@@ -1536,6 +1606,8 @@ const Admin = () => {
             </div>
           </div>
         )}
+          </div>
+        </main>
       </div>
 
       <DeleteConfirmDialog
@@ -1546,6 +1618,7 @@ const Admin = () => {
       />
       <AdminChatBot />
     </div>
+
   );
 };
 

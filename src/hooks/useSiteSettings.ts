@@ -1,14 +1,38 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
-export type NavbarStyle = "transparent" | "dynamic" | "solid-dark" | "solid-black";
+export type NavbarStyle = "transparent" | "dynamic" | "solid-dark" | "solid-black" | "custom";
+export type NavbarLayout = "horizontal" | "vertical";
+export type NavbarMenuMode = "hamburger" | "inline";
 
 export type NavbarSettings = {
   style: NavbarStyle;
   transparent_opacity?: number; // 0..1 background opacity for transparent/dynamic-top state
+  layout?: NavbarLayout;
+  menu_mode?: NavbarMenuMode; // desktop only; mobile always uses the hamburger
+  vertical_side?: "left" | "right";
+  vertical_width?: number; // px
+  /** Custom colours (hex). Used when style === "custom"; text/active always apply if set. */
+  bg_color?: string;
+  text_color?: string;
+  active_bg_color?: string;
+  active_text_color?: string;
+  show_border?: boolean;
 };
 
-const DEFAULT_NAVBAR: NavbarSettings = { style: "transparent", transparent_opacity: 0 };
+const DEFAULT_NAVBAR: NavbarSettings = {
+  style: "transparent",
+  transparent_opacity: 0,
+  layout: "horizontal",
+  menu_mode: "hamburger",
+  vertical_side: "left",
+  vertical_width: 220,
+  bg_color: "#111111",
+  text_color: "#ffffff",
+  active_bg_color: "#ffffff",
+  active_text_color: "#111111",
+  show_border: true,
+};
 
 export function useNavbarSettings() {
   return useQuery({
@@ -38,3 +62,5 @@ export async function saveNavbarSettings(settings: NavbarSettings) {
     .upsert({ key: "navbar", value: settings as any }, { onConflict: "key" });
   if (error) throw error;
 }
+
+export { DEFAULT_NAVBAR };

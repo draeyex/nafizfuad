@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
-import { Plus, Trash2, Edit2, X, Star } from "lucide-react";
-import { extractYoutubeId, youtubeThumbnail, handleThumbFallback } from "@/lib/youtube";
+import { Plus, Trash2, Edit2, X, Star, Loader2, RefreshCw } from "lucide-react";
+import { extractYoutubeId, youtubeThumbnail, handleThumbFallback, fetchYoutubeMeta } from "@/lib/youtube";
 import DeleteConfirmDialog from "@/components/DeleteConfirmDialog";
+
 
 type Video = {
   id: string;
@@ -54,6 +55,51 @@ const AdminVideosManager = () => {
   useEffect(() => {
     fetchVideos();
   }, []);
+
+  // --- Auto-fetch YouTube metadata -------------------------------------
+  const [fetchingMeta, setFetchingMeta] = useState(false);
+  const lastFetchedId = useRef<string | null>(null);
+
+  const loadMeta = async (videoId: string, opts: { force?: boolean } = {}) => {
+    setFetchingMeta(true);
+    const meta = await fetchYoutubeMeta(videoId);
+    setFetchingMeta(false);
+    if (!meta) {
+      if (opts.force) toast({ title: "Couldn't fetch video details", variant: "destructive" });
+      return;
+    }
+    setEditing((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        title: opts.force || !prev.title.trim() ? meta.title || prev.title : prev.title,
+        description:
+          opts.force || !prev.description.trim() ? meta.description || prev.description : prev.description,
+        thumbnail_url:
+          opts.force || !prev.thumbnail_url.trim() ? meta.thumbnail || prev.thumbnail_url : prev.thumbnail_url,
+      };
+    });
+    if (opts.force) toast({ title: "Details refreshed from YouTube" });
+  };
+
+  // Debounced auto-fill whenever a new, valid YouTube URL is pasted.
+  const currentUrl = editing?.youtube_url ?? "";
+  useEffect(() => {
+    if (!editing) {
+      lastFetchedId.current = null;
+      return;
+    }
+    const id = extractYoutubeId(currentUrl);
+    if (!id || id === lastFetchedId.current) return;
+    const t = setTimeout(() => {
+      lastFetchedId.current = id;
+      loadMeta(id);
+    }, 500);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentUrl, !!editing]);
+
+
 
   const startEdit = (v?: Video) => {
     if (v)
@@ -129,16 +175,37 @@ const AdminVideosManager = () => {
 
         <div>
           <label className={labelClass}>YouTube URL *</label>
-          <input
-            value={editing.youtube_url}
-            onChange={(e) => setEditing({ ...editing, youtube_url: e.target.value })}
-            placeholder="https://www.youtube.com/watch?v=..."
-            className={inputClass}
-          />
+          <div className="flex gap-2">
+            <input
+              value={editing.youtube_url}
+              onChange={(e) => setEditing({ ...editing, youtube_url: e.target.value })}
+              placeholder="https://www.youtube.com/watch?v=..."
+              className={inputClass}
+            />
+            <button
+              type="button"
+              disabled={!previewId || fetchingMeta}
+              onClick={() => previewId && loadMeta(previewId, { force: true })}
+              title="Re-fetch title, description and HD thumbnail from YouTube"
+              className="shrink-0 flex items-center gap-1.5 px-3 py-2 text-xs border border-border rounded hover:bg-secondary transition-colors disabled:opacity-40"
+            >
+              {fetchingMeta ? <Loader2 size={13} className="animate-spin" /> : <RefreshCw size={13} />}
+              Fetch
+            </button>
+          </div>
           {editing.youtube_url && !previewId && (
             <p className="text-xs text-destructive mt-1">Couldn't extract a YouTube ID from this URL.</p>
           )}
+          {fetchingMeta && (
+            <p className="text-xs text-muted-foreground mt-1">Fetching video details from YouTube…</p>
+          )}
+          {!fetchingMeta && previewId && (
+            <p className="text-xs text-muted-foreground mt-1">
+              Title, description and the highest-quality thumbnail are filled in automatically — edit them freely below.
+            </p>
+          )}
         </div>
+
 
         {previewId && (
           <div className="aspect-video bg-muted overflow-hidden rounded">
