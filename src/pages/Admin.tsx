@@ -73,6 +73,8 @@ function toSlug(title: string): string {
 
 type TabType = "analytics" | "appearance" | "messages" | "pages" | "navigation" | "scrolling" | "about" | "projects" | "awards" | "photography" | "videos" | "users" | "settings";
 
+const ALL_TAB_KEYS: TabType[] = ["analytics", "appearance", "pages", "navigation", "scrolling", "messages", "about", "projects", "awards", "photography", "videos", "users", "settings"];
+
 type AboutBlock = {
   id: string;
   kind: string;
