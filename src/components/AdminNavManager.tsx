@@ -42,15 +42,12 @@ const AdminNavManager = () => {
   const invalidateNavbar = useInvalidateNavbarSettings();
   const [savingStyle, setSavingStyle] = useState(false);
 
-  const updateStyle = async (style: NavbarStyle) => {
+  const patchSettings = async (patch: Partial<NavbarSettings>, notice?: string) => {
     setSavingStyle(true);
     try {
-      await saveNavbarSettings({
-        style,
-        transparent_opacity: navbarSettings?.transparent_opacity ?? 0,
-      });
+      await saveNavbarSettings({ ...(navbarSettings as NavbarSettings), ...patch });
       invalidateNavbar();
-      toast({ title: "Navbar style updated" });
+      if (notice) toast({ title: notice });
     } catch (e: any) {
       toast({ title: "Failed: " + e.message, variant: "destructive" });
     } finally {
@@ -58,17 +55,9 @@ const AdminNavManager = () => {
     }
   };
 
-  const updateOpacity = async (value: number) => {
-    try {
-      await saveNavbarSettings({
-        style: navbarSettings?.style ?? "transparent",
-        transparent_opacity: value,
-      });
-      invalidateNavbar();
-    } catch (e: any) {
-      toast({ title: "Failed: " + e.message, variant: "destructive" });
-    }
-  };
+  const updateStyle = (style: NavbarStyle) => patchSettings({ style }, "Navbar style updated");
+  const updateOpacity = (value: number) => patchSettings({ transparent_opacity: value });
+
 
   const fetchLinks = useCallback(async () => {
     setLoading(true);
