@@ -1606,6 +1606,8 @@ const Admin = () => {
             </div>
           </div>
         )}
+          </div>
+        </main>
       </div>
 
       <DeleteConfirmDialog
@@ -1616,6 +1618,7 @@ const Admin = () => {
       />
       <AdminChatBot />
     </div>
+
   );
 };
 
