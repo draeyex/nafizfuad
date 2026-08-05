@@ -73,6 +73,8 @@ function toSlug(title: string): string {
 
 type TabType = "analytics" | "appearance" | "messages" | "pages" | "navigation" | "scrolling" | "about" | "projects" | "awards" | "photography" | "videos" | "users" | "settings";
 
+const ALL_TAB_KEYS: TabType[] = ["analytics", "appearance", "pages", "navigation", "scrolling", "messages", "about", "projects", "awards", "photography", "videos", "users", "settings"];
+
 type AboutBlock = {
   id: string;
   kind: string;
@@ -748,7 +750,18 @@ const Admin = () => {
     });
   };
 
+  // Keep the active tab valid for the signed-in user's permissions.
+  // NOTE: must run before any early return so hook order stays stable.
+  const allowedTabKeys = ALL_TAB_KEYS.filter((k) => permsLoading || can(k));
+  const allowedKeysSig = allowedTabKeys.join(",");
+  useEffect(() => {
+    if (permsLoading || allowedTabKeys.length === 0) return;
+    if (!allowedTabKeys.includes(tab)) setTab(allowedTabKeys[0]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [permsLoading, allowedKeysSig, tab]);
+
   if (!authed) return null;
+
 
   const inputClass = "w-full px-3 py-2 bg-transparent border border-border rounded text-foreground focus:border-accent focus:outline-none";
   const labelClass = "block text-xs text-muted-foreground mb-1 uppercase tracking-wider";
@@ -772,13 +785,9 @@ const Admin = () => {
     { key: "users", label: "Users", icon: <Users size={14} /> },
     { key: "settings", label: "Settings", icon: <Settings size={14} /> },
   ];
-  const tabs = allTabs.filter((t) => permsLoading || can(t.key));
+  const tabs = allTabs.filter((t) => allowedTabKeys.includes(t.key));
 
-  // If the signed-in user loses access to the active tab, fall back to the first allowed one.
-  useEffect(() => {
-    if (permsLoading || tabs.length === 0) return;
-    if (!tabs.some((t) => t.key === tab)) setTab(tabs[0].key);
-  }, [permsLoading, tabs, tab]);
+
 
 
   return (
