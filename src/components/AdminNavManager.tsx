@@ -8,6 +8,7 @@ import {
   useInvalidateNavbarSettings,
   saveNavbarSettings,
   type NavbarStyle,
+  type NavbarSettings,
 } from "@/hooks/useSiteSettings";
 
 const NAVBAR_STYLE_OPTIONS: { value: NavbarStyle; label: string; hint: string }[] = [
@@ -15,7 +16,9 @@ const NAVBAR_STYLE_OPTIONS: { value: NavbarStyle; label: string; hint: string }[
   { value: "dynamic", label: "Dynamic", hint: "Transparent at top, solid on scroll" },
   { value: "solid-dark", label: "Solid Dark", hint: "Dark grey background" },
   { value: "solid-black", label: "Solid Black", hint: "Pure black background" },
+  { value: "custom", label: "Custom Colors", hint: "Pick your own colors below" },
 ];
+
 
 type NavLink = {
   id: string;
