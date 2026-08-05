@@ -175,16 +175,37 @@ const AdminVideosManager = () => {
 
         <div>
           <label className={labelClass}>YouTube URL *</label>
-          <input
-            value={editing.youtube_url}
-            onChange={(e) => setEditing({ ...editing, youtube_url: e.target.value })}
-            placeholder="https://www.youtube.com/watch?v=..."
-            className={inputClass}
-          />
+          <div className="flex gap-2">
+            <input
+              value={editing.youtube_url}
+              onChange={(e) => setEditing({ ...editing, youtube_url: e.target.value })}
+              placeholder="https://www.youtube.com/watch?v=..."
+              className={inputClass}
+            />
+            <button
+              type="button"
+              disabled={!previewId || fetchingMeta}
+              onClick={() => previewId && loadMeta(previewId, { force: true })}
+              title="Re-fetch title, description and HD thumbnail from YouTube"
+              className="shrink-0 flex items-center gap-1.5 px-3 py-2 text-xs border border-border rounded hover:bg-secondary transition-colors disabled:opacity-40"
+            >
+              {fetchingMeta ? <Loader2 size={13} className="animate-spin" /> : <RefreshCw size={13} />}
+              Fetch
+            </button>
+          </div>
           {editing.youtube_url && !previewId && (
             <p className="text-xs text-destructive mt-1">Couldn't extract a YouTube ID from this URL.</p>
           )}
+          {fetchingMeta && (
+            <p className="text-xs text-muted-foreground mt-1">Fetching video details from YouTube…</p>
+          )}
+          {!fetchingMeta && previewId && (
+            <p className="text-xs text-muted-foreground mt-1">
+              Title, description and the highest-quality thumbnail are filled in automatically — edit them freely below.
+            </p>
+          )}
         </div>
+
 
         {previewId && (
           <div className="aspect-video bg-muted overflow-hidden rounded">
