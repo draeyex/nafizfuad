@@ -56,6 +56,51 @@ const AdminVideosManager = () => {
     fetchVideos();
   }, []);
 
+  // --- Auto-fetch YouTube metadata -------------------------------------
+  const [fetchingMeta, setFetchingMeta] = useState(false);
+  const lastFetchedId = useRef<string | null>(null);
+
+  const loadMeta = async (videoId: string, opts: { force?: boolean } = {}) => {
+    setFetchingMeta(true);
+    const meta = await fetchYoutubeMeta(videoId);
+    setFetchingMeta(false);
+    if (!meta) {
+      if (opts.force) toast({ title: "Couldn't fetch video details", variant: "destructive" });
+      return;
+    }
+    setEditing((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        title: opts.force || !prev.title.trim() ? meta.title || prev.title : prev.title,
+        description:
+          opts.force || !prev.description.trim() ? meta.description || prev.description : prev.description,
+        thumbnail_url:
+          opts.force || !prev.thumbnail_url.trim() ? meta.thumbnail || prev.thumbnail_url : prev.thumbnail_url,
+      };
+    });
+    if (opts.force) toast({ title: "Details refreshed from YouTube" });
+  };
+
+  // Debounced auto-fill whenever a new, valid YouTube URL is pasted.
+  const currentUrl = editing?.youtube_url ?? "";
+  useEffect(() => {
+    if (!editing) {
+      lastFetchedId.current = null;
+      return;
+    }
+    const id = extractYoutubeId(currentUrl);
+    if (!id || id === lastFetchedId.current) return;
+    const t = setTimeout(() => {
+      lastFetchedId.current = id;
+      loadMeta(id);
+    }, 500);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentUrl, !!editing]);
+
+
+
   const startEdit = (v?: Video) => {
     if (v)
       setEditing({
