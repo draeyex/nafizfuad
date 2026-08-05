@@ -113,6 +113,8 @@ const Admin = () => {
   const [loading, setLoading] = useState(true);
   const [authed, setAuthed] = useState(false);
   const [tab, setTab] = useState<TabType>("analytics");
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
   const [uploading, setUploading] = useState(false);
   const [currentUserEmail, setCurrentUserEmail] = useState("");
   const navigate = useNavigate();
