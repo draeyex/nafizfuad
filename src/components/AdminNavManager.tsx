@@ -137,10 +137,91 @@ const AdminNavManager = () => {
       </div>
 
       <div className="border border-border p-4 mb-6">
+        <h3 className="text-sm font-medium uppercase tracking-wider mb-1">Layout</h3>
+        <p className="text-xs text-muted-foreground mb-3">
+          Choose between a horizontal top bar or a vertical side rail (desktop; mobile always uses the top bar).
+        </p>
+        <div className="grid grid-cols-2 gap-2">
+          {([
+            { value: "horizontal", label: "Horizontal", hint: "Classic bar across the top" },
+            { value: "vertical", label: "Vertical", hint: "Fixed side rail with stacked links" },
+          ] as const).map((opt) => {
+            const active = (navbarSettings?.layout ?? "horizontal") === opt.value;
+            return (
+              <button
+                key={opt.value}
+                disabled={savingStyle}
+                onClick={() => patchSettings({ layout: opt.value }, "Navbar layout updated")}
+                className={`text-left p-3 border transition-colors ${
+                  active ? "border-primary bg-primary/5" : "border-border hover:border-muted-foreground"
+                }`}
+              >
+                <div className="text-sm font-medium">{opt.label}</div>
+                <div className="text-xs text-muted-foreground mt-0.5">{opt.hint}</div>
+              </button>
+            );
+          })}
+        </div>
+
+        {(navbarSettings?.layout ?? "horizontal") === "vertical" ? (
+          <div className="mt-4 pt-4 border-t border-border grid sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium mb-1">Side</label>
+              <select
+                value={navbarSettings?.vertical_side ?? "left"}
+                onChange={(e) => patchSettings({ vertical_side: e.target.value as "left" | "right" })}
+                className="w-full px-3 py-2 border border-border bg-background text-sm"
+              >
+                <option value="left">Left</option>
+                <option value="right">Right</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-sm font-medium mb-1">
+                Width — {navbarSettings?.vertical_width ?? 220}px
+              </label>
+              <input
+                type="range"
+                min={140}
+                max={340}
+                step={10}
+                value={navbarSettings?.vertical_width ?? 220}
+                onChange={(e) => patchSettings({ vertical_width: Number(e.target.value) })}
+                className="w-full"
+              />
+            </div>
+          </div>
+        ) : (
+          <div className="mt-4 pt-4 border-t border-border">
+            <label className="block text-sm font-medium mb-1">Desktop menu</label>
+            <p className="text-xs text-muted-foreground mb-2">
+              Show all links inline in the bar, or keep the hamburger menu.
+            </p>
+            <div className="flex gap-2">
+              {(["hamburger", "inline"] as const).map((m) => (
+                <button
+                  key={m}
+                  onClick={() => patchSettings({ menu_mode: m })}
+                  className={`px-3 py-2 text-sm border capitalize transition-colors ${
+                    (navbarSettings?.menu_mode ?? "hamburger") === m
+                      ? "border-primary bg-primary/5"
+                      : "border-border hover:border-muted-foreground"
+                  }`}
+                >
+                  {m}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div className="border border-border p-4 mb-6">
         <h3 className="text-sm font-medium uppercase tracking-wider mb-1">Navbar Style</h3>
         <p className="text-xs text-muted-foreground mb-3">
-          Choose how the top navigation bar looks across the site.
+          Choose how the navigation bar looks across the site.
         </p>
+
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
           {NAVBAR_STYLE_OPTIONS.map((opt) => {
             const active = navbarSettings?.style === opt.value;
