@@ -785,13 +785,9 @@ const Admin = () => {
     { key: "users", label: "Users", icon: <Users size={14} /> },
     { key: "settings", label: "Settings", icon: <Settings size={14} /> },
   ];
-  const tabs = allTabs.filter((t) => permsLoading || can(t.key));
+  const tabs = allTabs.filter((t) => allowedTabKeys.includes(t.key));
 
-  // If the signed-in user loses access to the active tab, fall back to the first allowed one.
-  useEffect(() => {
-    if (permsLoading || tabs.length === 0) return;
-    if (!tabs.some((t) => t.key === tab)) setTab(tabs[0].key);
-  }, [permsLoading, tabs, tab]);
+
 
 
   return (
