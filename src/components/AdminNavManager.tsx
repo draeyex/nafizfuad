@@ -265,7 +265,49 @@ const AdminNavManager = () => {
             </span>
           </div>
         </div>
+
+        <div className="mt-4 pt-4 border-t border-border">
+          <label className="block text-sm font-medium mb-1">Colors</label>
+          <p className="text-xs text-muted-foreground mb-3">
+            Background applies when the style is set to “Custom Colors”. Text and active colors apply in Custom mode too.
+          </p>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            {([
+              { key: "bg_color", label: "Background" },
+              { key: "text_color", label: "Text" },
+              { key: "active_bg_color", label: "Active BG" },
+              { key: "active_text_color", label: "Active Text" },
+            ] as const).map((c) => (
+              <div key={c.key}>
+                <span className="block text-xs text-muted-foreground mb-1">{c.label}</span>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="color"
+                    value={(navbarSettings?.[c.key] as string) || "#111111"}
+                    onChange={(e) => patchSettings({ [c.key]: e.target.value })}
+                    className="h-9 w-10 border border-border bg-background p-0.5 cursor-pointer"
+                  />
+                  <input
+                    value={(navbarSettings?.[c.key] as string) || ""}
+                    onChange={(e) => patchSettings({ [c.key]: e.target.value })}
+                    className="w-full px-2 py-1.5 border border-border bg-background text-xs"
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <label className="flex items-center gap-2 mt-4 text-sm cursor-pointer">
+            <input
+              type="checkbox"
+              checked={navbarSettings?.show_border !== false}
+              onChange={(e) => patchSettings({ show_border: e.target.checked })}
+            />
+            Show bottom border
+          </label>
+        </div>
       </div>
+
 
       <div className="border border-border p-4 mb-6 grid sm:grid-cols-[1fr_2fr_auto] gap-3 items-end">
         <div>
