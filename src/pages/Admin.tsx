@@ -748,7 +748,18 @@ const Admin = () => {
     });
   };
 
+  // Keep the active tab valid for the signed-in user's permissions.
+  // NOTE: must run before any early return so hook order stays stable.
+  const allowedTabKeys = ALL_TAB_KEYS.filter((k) => permsLoading || can(k));
+  const allowedKeysSig = allowedTabKeys.join(",");
+  useEffect(() => {
+    if (permsLoading || allowedTabKeys.length === 0) return;
+    if (!allowedTabKeys.includes(tab)) setTab(allowedTabKeys[0]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [permsLoading, allowedKeysSig, tab]);
+
   if (!authed) return null;
+
 
   const inputClass = "w-full px-3 py-2 bg-transparent border border-border rounded text-foreground focus:border-accent focus:outline-none";
   const labelClass = "block text-xs text-muted-foreground mb-1 uppercase tracking-wider";
