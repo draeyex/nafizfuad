@@ -30,17 +30,13 @@ const ServicesSection = () => {
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
           {services.map((service, i) => (
-            <motion.a
+            <motion.div
               key={service.title}
-              href={`https://www.google.com/search?q=${encodeURIComponent(service.title)}`}
-              target="_blank"
-              rel="noopener noreferrer"
               initial={{ opacity: 0, y: 10 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.3, delay: i * 0.03 }}
-              className="p-3 border border-border hover:border-accent/40 hover:bg-muted/30 transition-colors duration-300 group flex items-start gap-2 cursor-pointer"
-              title={`Search "${service.title}" on Google`}
+              className="p-3 border border-border hover:border-accent/40 hover:bg-muted/30 transition-colors duration-300 group flex items-start gap-2"
             >
               <service.icon
                 size={14}
@@ -51,7 +47,7 @@ const ServicesSection = () => {
                 <h3 className="font-display text-xs font-medium mb-0.5 leading-tight">{service.title}</h3>
                 <p className="text-[11px] text-muted-foreground leading-snug line-clamp-2">{service.description}</p>
               </div>
-            </motion.a>
+            </motion.div>
           ))}
         </div>
 
