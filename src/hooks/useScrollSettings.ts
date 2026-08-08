@@ -43,6 +43,8 @@ export const DEFAULT_SCROLL_SETTINGS: ScrollSettings = {
   includePaths: [],
   excludePaths: ["/admin", "/login"],
   respectReducedMotion: true,
+  sectionFx: "off",
+  sectionFxMobile: false,
 };
 
 export const EASINGS: Record<EasingPreset, (t: number) => number> = {
