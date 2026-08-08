@@ -3,7 +3,10 @@ import { usePage } from "@/hooks/usePages";
 import { SECTION_REGISTRY } from "@/lib/pageSections";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import StackedSection from "@/components/StackedSection";
 import NotFound from "@/pages/NotFound";
+import { useScrollSettings } from "@/hooks/useScrollSettings";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 type Props = {
   slug: string;
@@ -13,6 +16,12 @@ type Props = {
 
 const PageRenderer = ({ slug, bare = false }: Props) => {
   const { data, isLoading, error } = usePage(slug);
+  const { data: scroll } = useScrollSettings();
+  const isMobile = useIsMobile();
+  const fx = scroll?.sectionFx ?? "off";
+  const stackFx = fx !== "off" && (!isMobile || scroll?.sectionFxMobile === true);
+  const dim = stackFx && fx === "stack-dim";
+
 
   useEffect(() => {
     if (data?.page) {
