@@ -28,6 +28,7 @@ const DEFAULT_NAVBAR: NavbarSettings = {
   transparent_opacity: 0,
   layout: "horizontal",
   menu_mode: "hamburger",
+  dropdown_style: "compact",
   vertical_side: "left",
   vertical_width: 220,
   bg_color: "#111111",
