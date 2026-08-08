@@ -192,27 +192,55 @@ const AdminNavManager = () => {
             </div>
           </div>
         ) : (
-          <div className="mt-4 pt-4 border-t border-border">
-            <label className="block text-sm font-medium mb-1">Desktop menu</label>
-            <p className="text-xs text-muted-foreground mb-2">
-              Show all links inline in the bar, or keep the hamburger menu.
-            </p>
-            <div className="flex gap-2">
-              {(["hamburger", "inline"] as const).map((m) => (
-                <button
-                  key={m}
-                  onClick={() => patchSettings({ menu_mode: m })}
-                  className={`px-3 py-2 text-sm border capitalize transition-colors ${
-                    (navbarSettings?.menu_mode ?? "hamburger") === m
-                      ? "border-primary bg-primary/5"
-                      : "border-border hover:border-muted-foreground"
-                  }`}
-                >
-                  {m}
-                </button>
-              ))}
+          <div className="mt-4 pt-4 border-t border-border space-y-4">
+            <div>
+              <label className="block text-sm font-medium mb-1">Desktop menu</label>
+              <p className="text-xs text-muted-foreground mb-2">
+                Show all links inline in the bar, or keep the hamburger menu.
+              </p>
+              <div className="flex gap-2">
+                {(["hamburger", "inline"] as const).map((m) => (
+                  <button
+                    key={m}
+                    onClick={() => patchSettings({ menu_mode: m })}
+                    className={`px-3 py-2 text-sm border capitalize transition-colors ${
+                      (navbarSettings?.menu_mode ?? "hamburger") === m
+                        ? "border-primary bg-primary/5"
+                        : "border-border hover:border-muted-foreground"
+                    }`}
+                  >
+                    {m}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div>
+              <label className="block text-sm font-medium mb-1">Hamburger panel</label>
+              <p className="text-xs text-muted-foreground mb-2">
+                How the menu opens when the hamburger is clicked.
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                {([
+                  { value: "compact", label: "Compact", hint: "Small card under the icon, inline-style links" },
+                  { value: "full", label: "Full width", hint: "Panel spanning the whole bar, centered links" },
+                ] as const).map((opt) => (
+                  <button
+                    key={opt.value}
+                    onClick={() => patchSettings({ dropdown_style: opt.value }, "Menu panel updated")}
+                    className={`text-left p-3 border transition-colors ${
+                      (navbarSettings?.dropdown_style ?? "compact") === opt.value
+                        ? "border-primary bg-primary/5"
+                        : "border-border hover:border-muted-foreground"
+                    }`}
+                  >
+                    <div className="text-sm font-medium">{opt.label}</div>
+                    <div className="text-xs text-muted-foreground mt-0.5">{opt.hint}</div>
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
+
         )}
       </div>
 

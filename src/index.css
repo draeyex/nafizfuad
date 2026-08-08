@@ -217,3 +217,35 @@
     padding-bottom: var(--section-spacing);
   }
 }
+
+/* ---- Stacked section scrolling (admin-controlled) ---- */
+.section-stack {
+  position: sticky;
+  top: 0;
+  will-change: transform;
+}
+/* Sections taller than the viewport should not be pinned mid-content */
+.section-stack.section-stack--tall {
+  position: relative;
+}
+@supports (animation-timeline: view()) {
+  .section-stack--dim > * {
+    animation: section-dim linear both;
+    animation-timeline: view();
+    animation-range: exit 0% exit 100%;
+  }
+}
+@keyframes section-dim {
+  to {
+    filter: brightness(0.72);
+    transform: scale(0.97);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .section-stack {
+    position: relative;
+  }
+  .section-stack--dim > * {
+    animation: none;
+  }
+}

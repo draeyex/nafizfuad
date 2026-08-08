@@ -186,6 +186,7 @@ const Navbar = () => {
 
   // ---------------- Horizontal bar ----------------
   const showInline = menuMode === "inline" && !isMobile;
+  const compact = (settings?.dropdown_style ?? "compact") === "compact";
 
   return (
     <nav
@@ -211,17 +212,32 @@ const Navbar = () => {
 
       <AnimatePresence>
         {isOpen && !showInline && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            className={`overflow-hidden ${panelClass}`}
-            style={isCustom ? { backgroundColor: settings?.bg_color, color: settings?.text_color } : undefined}
-          >
-            <ul className="flex flex-col items-center py-6 gap-2">
-              {visibleLinks.map((l) => renderLink(l))}
-            </ul>
-          </motion.div>
+          compact ? (
+            <motion.div
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.2, ease: "easeOut" }}
+              className={`absolute right-4 lg:right-12 top-[calc(100%-0.25rem)] min-w-[180px] shadow-lg ${panelClass} border`}
+              style={isCustom ? { backgroundColor: settings?.bg_color, color: settings?.text_color } : undefined}
+            >
+              <ul className="flex flex-col py-2">
+                {visibleLinks.map((l) => renderLink(l, "w-full"))}
+              </ul>
+            </motion.div>
+          ) : (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              className={`overflow-hidden ${panelClass}`}
+              style={isCustom ? { backgroundColor: settings?.bg_color, color: settings?.text_color } : undefined}
+            >
+              <ul className="flex flex-col items-center py-6 gap-2">
+                {visibleLinks.map((l) => renderLink(l))}
+              </ul>
+            </motion.div>
+          )
         )}
       </AnimatePresence>
     </nav>
