@@ -7,6 +7,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, useLocation, Navigate } from "react-router-dom";
 import Index from "./pages/Index";
 import SmoothScroll from "./components/SmoothScroll";
+import CustomCursor from "./components/CustomCursor";
 import ThemeProvider from "./components/ThemeProvider";
 import { trackPageView } from "./lib/analytics";
 
@@ -64,6 +65,7 @@ const App = () => (
       <BrowserRouter>
         <PageTitle />
         <SmoothScroll />
+        <CustomCursor />
         <Suspense fallback={null}>
           <Routes>
             <Route path="/" element={<Navigate to="/home" replace />} />

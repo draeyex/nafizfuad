@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
-import { Trash2, Copy, ArrowLeft, RefreshCw, LogOut, Plus, Edit2, X, Upload, Shield, ShieldCheck, Settings, Users, Eye, EyeOff, ChevronDown, ChevronUp, BarChart3, Video, FileText, Palette, MousePointer2, Star, Mail, Menu as MenuIcon, Image as ImageIcon } from "lucide-react";
+import { Trash2, Copy, ArrowLeft, RefreshCw, LogOut, Plus, Edit2, X, Upload, Shield, ShieldCheck, Settings, Users, Eye, EyeOff, ChevronDown, ChevronUp, BarChart3, Video, FileText, Palette, MousePointer2, MousePointerClick, Star, Mail, Menu as MenuIcon, Image as ImageIcon } from "lucide-react";
 
 import { Link, useNavigate } from "react-router-dom";
 import DeleteConfirmDialog from "@/components/DeleteConfirmDialog";
@@ -17,6 +17,7 @@ import AdminPagesManager from "@/components/AdminPagesManager";
 import AdminNavManager from "@/components/AdminNavManager";
 import AdminThemeManager from "@/components/AdminThemeManager";
 import AdminScrollManager from "@/components/AdminScrollManager";
+import AdminCursorManager from "@/components/AdminCursorManager";
 import UserPermissionsEditor from "@/components/UserPermissionsEditor";
 import { useMyPermissions, useUserPermissionsAdmin, type PermissionArea } from "@/hooks/usePermissions";
 import { setAdminContext } from "@/lib/adminContext";
@@ -71,9 +72,9 @@ function toSlug(title: string): string {
   return title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 }
 
-type TabType = "analytics" | "appearance" | "messages" | "pages" | "navigation" | "scrolling" | "about" | "projects" | "awards" | "photography" | "videos" | "users" | "settings";
+type TabType = "analytics" | "appearance" | "messages" | "pages" | "navigation" | "scrolling" | "cursor" | "about" | "projects" | "awards" | "photography" | "videos" | "users" | "settings";
 
-const ALL_TAB_KEYS: TabType[] = ["analytics", "appearance", "pages", "navigation", "scrolling", "messages", "about", "projects", "awards", "photography", "videos", "users", "settings"];
+const ALL_TAB_KEYS: TabType[] = ["analytics", "appearance", "pages", "navigation", "scrolling", "cursor", "messages", "about", "projects", "awards", "photography", "videos", "users", "settings"];
 
 type AboutBlock = {
   id: string;
@@ -777,6 +778,7 @@ const Admin = () => {
     { key: "appearance", label: "Appearance", icon: <Palette size={16} />, group: "Design" },
     { key: "navigation", label: "Navigation", icon: <MousePointer2 size={16} />, group: "Design" },
     { key: "scrolling", label: "Scrolling", icon: <MousePointer2 size={16} />, group: "Design" },
+    { key: "cursor", label: "Cursor", icon: <MousePointerClick size={16} />, group: "Design" },
     { key: "pages", label: "Pages", icon: <FileText size={16} />, group: "Content" },
     { key: "about", label: "About", icon: <FileText size={16} />, count: aboutBlocks.length, group: "Content" },
     { key: "projects", label: "Projects", icon: <FileText size={16} />, count: projects.length, group: "Content" },
@@ -902,6 +904,8 @@ const Admin = () => {
         {tab === "navigation" && <AdminNavManager />}
 
         {tab === "scrolling" && <AdminScrollManager />}
+
+        {tab === "cursor" && <AdminCursorManager />}
 
         {tab === "videos" && <AdminVideosManager />}
 
