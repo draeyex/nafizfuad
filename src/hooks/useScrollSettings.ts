@@ -25,6 +25,10 @@ export type ScrollSettings = {
   excludePaths: string[];
   /** Honour prefers-reduced-motion by falling back to native scrolling. */
   respectReducedMotion: boolean;
+  /** Stacked section reveal: sections slide over each other while scrolling. */
+  sectionFx: "off" | "stack" | "stack-dim";
+  /** Apply the stacked effect on touch devices too. */
+  sectionFxMobile: boolean;
 };
 
 export const DEFAULT_SCROLL_SETTINGS: ScrollSettings = {
