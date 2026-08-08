@@ -175,6 +175,37 @@ const AdminScrollManager = () => {
             onChange={(v) => set("excludePaths", v)}
           />
         </Section>
+
+        <Section
+          title="Stacked sections"
+          description="Sections stay pinned while the next one scrolls over them — the layered effect used on chintasthapatya.com."
+        >
+          <div>
+            <label className={labelClass}>Effect</label>
+            <select
+              value={draft.sectionFx}
+              onChange={(e) => set("sectionFx", e.target.value as ScrollSettings["sectionFx"])}
+              className={inputClass}
+            >
+              <option value="off">Off — normal scrolling</option>
+              <option value="stack">Stacked — sections scroll over each other</option>
+              <option value="stack-dim">Stacked + dim — outgoing section fades back</option>
+            </select>
+            <p className="text-[11px] text-muted-foreground mt-1">
+              Sections taller than the screen scroll normally so nothing is ever cut off.
+            </p>
+          </div>
+          <label className="flex items-center gap-3 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={draft.sectionFxMobile}
+              onChange={(e) => set("sectionFxMobile", e.target.checked)}
+              className="h-4 w-4 accent-foreground"
+            />
+            <span className="text-sm">Also apply on phones and tablets</span>
+          </label>
+        </Section>
+
       </div>
     </div>
   );
