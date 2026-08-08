@@ -51,6 +51,15 @@ const PageRenderer = ({ slug, bare = false }: Props) => {
     if (!def) return null;
     const Comp = def.component;
     const anchorId = def.homeAnchorId;
+
+    if (stackFx) {
+      return (
+        <StackedSection key={s.id} id={anchorId} anchor={anchorId} dim={dim}>
+          <Comp data={s.data || {}} />
+        </StackedSection>
+      );
+    }
+
     if (anchorId) {
       return (
         <section key={s.id} id={anchorId} data-section-anchor={anchorId}>
