@@ -249,3 +249,41 @@
     animation: none;
   }
 }
+
+/* ===== Admin panel theme (scoped to .admin-shell only) ===== */
+.admin-shell {
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+}
+.admin-shell .admin-surface { background: hsl(var(--admin-surface)); }
+.admin-shell .admin-sidebar-surface { background: hsl(var(--admin-sidebar)); }
+.admin-shell .admin-card {
+  background: hsl(var(--admin-surface));
+  border: var(--admin-border-width, 1px) solid hsl(var(--border));
+  border-radius: var(--card-radius, 0.5rem);
+  padding: calc(1.25rem * var(--admin-density, 1));
+  box-shadow: var(--admin-shadow, none);
+}
+.admin-shell .admin-btn {
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  border-radius: var(--radius);
+  padding: calc(0.5rem * var(--admin-density, 1)) calc(1rem * var(--admin-density, 1));
+  font-size: 0.875rem;
+  transition: opacity 0.2s ease;
+}
+.admin-shell .admin-btn:hover { opacity: 0.9; }
+.admin-shell .admin-btn-outline {
+  border: var(--admin-border-width, 1px) solid hsl(var(--border));
+  color: hsl(var(--foreground));
+  border-radius: var(--radius);
+  padding: calc(0.5rem * var(--admin-density, 1)) calc(1rem * var(--admin-density, 1));
+  font-size: 0.875rem;
+  transition: background-color 0.2s ease;
+}
+.admin-shell .admin-btn-outline:hover { background: hsl(var(--secondary)); }
+.admin-shell .admin-nav-item { border-radius: var(--admin-nav-radius, 0.375rem); }
+.admin-shell h1, .admin-shell h2, .admin-shell h3, .admin-shell h4 {
+  font-weight: var(--admin-heading-weight, 500);
+}
+.admin-shell main { padding: calc(1.5rem * var(--admin-density, 1)); }
