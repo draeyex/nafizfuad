@@ -16,6 +16,8 @@ import AdminVideosManager from "@/components/AdminVideosManager";
 import AdminPagesManager from "@/components/AdminPagesManager";
 import AdminNavManager from "@/components/AdminNavManager";
 import AdminThemeManager from "@/components/AdminThemeManager";
+import AdminPanelThemeManager from "@/components/AdminPanelThemeManager";
+import { useAdminUiTheme, adminThemeVars, adminFontHref } from "@/hooks/useAdminUiTheme";
 import AdminScrollManager from "@/components/AdminScrollManager";
 import AdminCursorManager from "@/components/AdminCursorManager";
 import UserPermissionsEditor from "@/components/UserPermissionsEditor";
@@ -72,9 +74,9 @@ function toSlug(title: string): string {
   return title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 }
 
-type TabType = "analytics" | "appearance" | "messages" | "pages" | "navigation" | "scrolling" | "cursor" | "about" | "projects" | "awards" | "photography" | "videos" | "users" | "settings";
+type TabType = "analytics" | "appearance" | "admin-theme" | "messages" | "pages" | "navigation" | "scrolling" | "cursor" | "about" | "projects" | "awards" | "photography" | "videos" | "users" | "settings";
 
-const ALL_TAB_KEYS: TabType[] = ["analytics", "appearance", "pages", "navigation", "scrolling", "cursor", "messages", "about", "projects", "awards", "photography", "videos", "users", "settings"];
+const ALL_TAB_KEYS: TabType[] = ["analytics", "appearance", "admin-theme", "pages", "navigation", "scrolling", "cursor", "messages", "about", "projects", "awards", "photography", "videos", "users", "settings"];
 
 type AboutBlock = {
   id: string;
@@ -115,6 +117,21 @@ const Admin = () => {
   const [authed, setAuthed] = useState(false);
   const [tab, setTab] = useState<TabType>("analytics");
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const { theme: adminTheme, setTheme: setAdminTheme } = useAdminUiTheme();
+
+  // Load the admin UI font on demand.
+  useEffect(() => {
+    const id = "admin-ui-font";
+    let link = document.getElementById(id) as HTMLLinkElement | null;
+    if (!link) {
+      link = document.createElement("link");
+      link.id = id;
+      link.rel = "stylesheet";
+      document.head.appendChild(link);
+    }
+    const href = adminFontHref(adminTheme.font_ui);
+    if (link.href !== href) link.href = href;
+  }, [adminTheme.font_ui]);
 
   const [uploading, setUploading] = useState(false);
   const [currentUserEmail, setCurrentUserEmail] = useState("");
@@ -755,7 +772,7 @@ const Admin = () => {
 
   // Keep the active tab valid for the signed-in user's permissions.
   // NOTE: must run before any early return so hook order stays stable.
-  const allowedTabKeys = ALL_TAB_KEYS.filter((k) => permsLoading || can(k));
+  const allowedTabKeys = ALL_TAB_KEYS.filter((k) => permsLoading || can(k === "admin-theme" ? "appearance" : (k as PermissionArea)));
   const allowedKeysSig = allowedTabKeys.join(",");
   useEffect(() => {
     if (permsLoading || allowedTabKeys.length === 0) return;
@@ -775,7 +792,8 @@ const Admin = () => {
 
   const allTabs: { key: TabType; label: string; icon?: React.ReactNode; count?: number; group: string }[] = [
     { key: "analytics", label: "Analytics", icon: <BarChart3 size={16} />, group: "Overview" },
-    { key: "appearance", label: "Appearance", icon: <Palette size={16} />, group: "Design" },
+    { key: "appearance", label: "Website theme", icon: <Palette size={16} />, group: "Design" },
+    { key: "admin-theme", label: "Admin theme", icon: <Palette size={16} />, group: "Design" },
     { key: "navigation", label: "Navigation", icon: <MousePointer2 size={16} />, group: "Design" },
     { key: "scrolling", label: "Scrolling", icon: <MousePointer2 size={16} />, group: "Design" },
     { key: "cursor", label: "Cursor", icon: <MousePointerClick size={16} />, group: "Design" },
@@ -794,7 +812,7 @@ const Admin = () => {
   const activeTab = tabs.find((t) => t.key === tab);
 
   return (
-    <div className="min-h-screen bg-muted/30 text-foreground">
+    <div className="admin-shell min-h-screen text-foreground" style={adminThemeVars(adminTheme)}>
       {sidebarOpen && (
         <div
           onClick={() => setSidebarOpen(false)}
@@ -805,9 +823,10 @@ const Admin = () => {
 
       {/* ===== Sidebar ===== */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-64 bg-background border-r border-border flex flex-col transition-transform duration-200 lg:translate-x-0 ${
-          sidebarOpen ? "translate-x-0" : "-translate-x-full"
-        }`}
+        style={{ width: "var(--admin-sidebar-width, 16rem)" }}
+        className={`admin-sidebar-surface fixed inset-y-0 left-0 z-50 flex flex-col transition-transform duration-200 lg:translate-x-0 ${
+          adminTheme.sidebar_border ? "border-r border-border" : ""
+        } ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}`}
       >
         <div className="h-16 flex items-center justify-between px-5 border-b border-border">
           <Link to="/" className="font-display text-sm tracking-[0.2em] uppercase hover:opacity-70 transition-opacity">
@@ -832,9 +851,9 @@ const Admin = () => {
                         setTab(t.key);
                         setSidebarOpen(false);
                       }}
-                      className={`w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-colors ${
+                      className={`admin-nav-item w-full flex items-center gap-3 px-3 py-2 text-sm transition-colors ${
                         tab === t.key
-                          ? "bg-secondary text-foreground font-medium"
+                          ? "bg-primary text-primary-foreground font-medium"
                           : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
                       }`}
                     >
@@ -866,8 +885,8 @@ const Admin = () => {
       </aside>
 
       {/* ===== Main ===== */}
-      <div className="lg:pl-64 min-h-screen flex flex-col">
-        <header className="sticky top-0 z-30 h-16 bg-background/90 backdrop-blur border-b border-border flex items-center gap-3 px-4 lg:px-8">
+      <div className="min-h-screen flex flex-col lg:[padding-left:var(--admin-sidebar-width,16rem)]">
+        <header className="admin-surface sticky top-0 z-30 h-16 backdrop-blur border-b border-border flex items-center gap-3 px-4 lg:px-8">
           <button onClick={() => setSidebarOpen(true)} className="lg:hidden p-2 -ml-2 text-muted-foreground">
             <MenuIcon size={20} />
           </button>
@@ -893,11 +912,13 @@ const Admin = () => {
         </header>
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8">
-          <div className="max-w-6xl mx-auto bg-background border border-border rounded-lg p-5 sm:p-7">
+          <div className="admin-card mx-auto" style={{ maxWidth: "var(--admin-content-width, 72rem)" }}>
 
         {tab === "analytics" && <AnalyticsDashboard />}
 
         {tab === "appearance" && <AdminThemeManager />}
+
+        {tab === "admin-theme" && <AdminPanelThemeManager theme={adminTheme} onChange={setAdminTheme} />}
 
         {tab === "pages" && <AdminPagesManager />}
 
