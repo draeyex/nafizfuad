@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { toast } from "@/hooks/use-toast";
-import { RotateCcw, Save } from "lucide-react";
+import { Check, RotateCcw, Save } from "lucide-react";
 import {
   DEFAULT_THEME,
   GOOGLE_FONTS,
