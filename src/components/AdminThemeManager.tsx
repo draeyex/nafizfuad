@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { toast } from "@/hooks/use-toast";
-import { RotateCcw, Save } from "lucide-react";
+import { Check, RotateCcw, Save } from "lucide-react";
 import {
   DEFAULT_THEME,
   GOOGLE_FONTS,
+  SITE_THEME_PRESETS,
   saveSiteTheme,
   useInvalidateSiteTheme,
   useSiteTheme,
@@ -126,7 +127,7 @@ const AdminThemeManager = () => {
   }, [draft]);
 
   const set = <K extends keyof SiteTheme>(key: K, value: SiteTheme[K]) =>
-    setDraft((d) => ({ ...d, [key]: value }));
+    setDraft((d) => ({ ...d, [key]: value, preset: "custom" }));
 
   const save = async () => {
     setSaving(true);
@@ -167,7 +168,39 @@ const AdminThemeManager = () => {
         </div>
       </div>
 
+      <Section title="Website themes" description="Pick a complete look, then fine-tune anything below.">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+          {SITE_THEME_PRESETS.map((preset) => {
+            const active = (draft.preset ?? "default") === preset.key;
+            return (
+              <button
+                key={preset.key}
+                onClick={() => setDraft(preset.theme)}
+                className={`text-left p-3 rounded-lg border transition-colors ${
+                  active ? "border-primary ring-1 ring-primary" : "border-border hover:border-foreground/40"
+                }`}
+              >
+                <div className="flex items-center gap-2 mb-2">
+                  <div className="flex gap-1">
+                    {preset.swatch.map((c) => (
+                      <span key={c} className="h-5 w-5 rounded-sm border border-border" style={{ background: c }} />
+                    ))}
+                  </div>
+                  {active && <Check size={14} className="ml-auto text-primary" />}
+                </div>
+                <p className="text-sm font-medium">{preset.label}</p>
+                <p className="text-xs text-muted-foreground mt-0.5">{preset.description}</p>
+              </button>
+            );
+          })}
+        </div>
+        {draft.preset === "custom" && (
+          <p className="text-xs text-muted-foreground">Custom — based on your own adjustments.</p>
+        )}
+      </Section>
+
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
         <Section title="Fonts" description="Applies to every heading, paragraph and hero across all pages.">
           <FontPicker label="Heading font" value={draft.font_display} onChange={(v) => set("font_display", v)} />
           <FontPicker label="Body font" value={draft.font_body} onChange={(v) => set("font_body", v)} />
