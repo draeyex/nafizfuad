@@ -48,6 +48,7 @@ export type SiteTheme = {
 };
 
 export const DEFAULT_THEME: SiteTheme = {
+  preset: "default",
   font_display: "Roboto",
   font_body: "Roboto",
   font_hero: "Roboto",
