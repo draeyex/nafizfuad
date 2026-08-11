@@ -9,6 +9,9 @@ import { supabase } from "@/integrations/supabase/client";
  */
 
 export type SiteTheme = {
+  /** Key of the applied preset, or "custom" once anything is fine-tuned. */
+  preset?: string;
+
   // Typography
   font_display: string;
   font_body: string;
