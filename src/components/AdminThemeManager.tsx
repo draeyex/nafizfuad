@@ -127,7 +127,7 @@ const AdminThemeManager = () => {
   }, [draft]);
 
   const set = <K extends keyof SiteTheme>(key: K, value: SiteTheme[K]) =>
-    setDraft((d) => ({ ...d, [key]: value }));
+    setDraft((d) => ({ ...d, [key]: value, preset: "custom" }));
 
   const save = async () => {
     setSaving(true);
