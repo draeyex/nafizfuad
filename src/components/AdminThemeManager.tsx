@@ -4,6 +4,7 @@ import { RotateCcw, Save } from "lucide-react";
 import {
   DEFAULT_THEME,
   GOOGLE_FONTS,
+  SITE_THEME_PRESETS,
   saveSiteTheme,
   useInvalidateSiteTheme,
   useSiteTheme,
