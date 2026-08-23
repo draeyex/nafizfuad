@@ -1,58 +1,46 @@
-# Implementation Plan
+# Website Builder + User Manual — phased upgrade
 
-## 1. Editable Top Navigation
-- New table `nav_links` (label, href, position, visible).
-- New `AdminNavManager` tab in Admin: add/edit/delete/reorder/toggle items.
-- `Navbar.tsx` fetches links from DB instead of hardcoded array. Logo (NAFIZ FUAD) stays hardcoded.
+Everything that exists today stays: all 15 admin tabs, the pages/sections CMS, themes, nav, permissions, auth, content tables. The builder is added on top of the existing `pages` + `page_sections` model — not a parallel system.
 
-## 2. Homepage = `/home`
-- `/` redirects to `/home`.
-- Browser title map updated; `/home` = "Nafiz Fuad | Home".
-- `Index.tsx` becomes a thin wrapper around `PageRenderer slug="home"` (keeps loading screen + ChatBot).
-- Wipe existing seeded `home` page sections; seed a single new `projects_slideshow` section.
+## How it integrates
 
-## 3. New `projects_slideshow` Section Type
-- New section component that pulls all published projects and renders them as a full-bleed slideshow (Embla carousel + Framer Motion).
-- Mode toggle in section data: `mode: "slideshow" | "video"`.
-  - `slideshow`: autoplay interval, transition (fade/slide), show title overlay, show arrows, show dots, height (e.g. `100vh`/`80vh`), object fit.
-  - `video`: video URL (YouTube/Vimeo/MP4), autoplay, loop, muted, poster image.
-- All knobs editable via section form in admin.
+The site already renders pages from `pages` (slug/title/seo/published) and `page_sections` (ordered, typed, JSONB `data`) through `PageRenderer` + `SECTION_REGISTRY`. The builder edits exactly those rows, so anything built shows up on the real site immediately.
 
-## 4. Scroll-Jacking (home → about → projects only)
-- New `useScrollJack` hook active only on `/home` and `/about` paths.
-- One downward scroll past threshold triggers `navigate("/about")` (from /home) or `navigate("/projects")` (from /about), with a smooth scroll animation/fade.
-- Upward scroll reverses. Disabled on touch devices below a breakpoint? Keep enabled but require larger threshold.
-- No effect on any other route.
+New concept added to the existing model: a generic `blocks` section type whose JSONB holds a nested tree of primitive elements (heading, text, image, button, container, grid, card, video, divider, spacer, custom HTML). That gives free-form drag-and-drop editing while existing typed sections (Hero, Projects, Awards, Contact…) keep working untouched and remain droppable/orderable in the canvas.
 
-## 5. `/services` Page
-- New route `/services` rendered via `PageRenderer slug="services"`.
-- Seed `services` page with one `services` section.
-- Redesign `ServicesSection` cards: smaller, compact grid (e.g. 3-col, tighter padding, smaller type, subtle borders) instead of large blocks.
-- Add "Services" to default nav links.
-- Remove the services section from the home page seed.
+## Phase 1 — Builder foundation (this phase)
 
-## 6. `/films-and-walkthroughs` Page
-- New route `/films-and-walkthroughs` rendered via `PageRenderer slug="films-and-walkthroughs"`.
-- Seed page with one `videos_grid` section.
-- Videos source remains the single `videos` table → `/videos` and `/films-and-walkthroughs` stay in sync automatically.
-- Add nav link.
+New sidebar group **BUILDER**, plus **HELP**, keeping all existing groups.
 
-## 7. Unlock System Page Slugs
-- Remove "System page — slug is locked" guard in `AdminPagesManager`.
-- Slug input becomes editable for all pages. Save updates `pages.slug`.
-- Keep DB-level protection against *deletion* of system pages; allow slug edits.
-- `PageRenderer` already resolves by slug, so updated slugs flow through. Catch-all `/:slug` already handles arbitrary slugs.
+- `Website Builder` — three-pane editor:
+  - Left: element/section palette (drag source) + page outline tree.
+  - Center: live canvas rendering the real page through the existing renderer, with selection outlines, hover labels, drop indicators, and device widths (desktop / laptop / tablet / mobile).
+  - Right: properties inspector for the selected node — content, typography, colors, layout, spacing, border, shadow, background, animation, responsive overrides (per breakpoint), advanced (custom class/CSS/id).
+  - Top toolbar: page picker, undo/redo (Ctrl+Z / Ctrl+Y), autosave status chip (Saving / Saved / Unsaved / Error), manual Save, Preview, Open in new tab, Publish.
+- Drag & drop with nesting and reordering, powered by `@dnd-kit`.
+- Draft vs published: builder edits a draft copy; Publish writes to the live section rows. Preview renders the draft.
+- Autosave debounced (~1.5s), history kept in editor state.
 
-## Technical Notes
-- Migrations: `nav_links` table (+ GRANTs + RLS: public read, admin write); seed defaults. Update seed pages: add `services` and `films-and-walkthroughs` system pages; clear/rewrite `home` page sections.
-- New files: `src/components/sections/ProjectsSlideshowSection.tsx`, `src/hooks/useScrollJack.ts`, `src/hooks/useNavLinks.ts`, `src/components/AdminNavManager.tsx`, `src/pages/Services.tsx`, `src/pages/FilmsAndWalkthroughs.tsx`.
-- Edited: `Navbar.tsx`, `App.tsx`, `Index.tsx`, `AdminPagesManager.tsx`, `Admin.tsx`, `ServicesSection.tsx`, `pageSections.ts`.
-- No business-logic change to projects/videos tables.
+## Phase 2 — Pages, components, theme studio
 
-## Rollout
-1. DB migration (nav_links, new system pages, updated home sections).
-2. Build slideshow section + scroll-jack hook.
-3. Wire navbar to DB + admin manager.
-4. Redesign services cards, add new routes.
-5. Unlock slug editing.
-6. QA on preview.
+- Page manager inside the builder: create, rename, duplicate, delete, slug change, show/hide, reorder, set homepage, draft/published.
+- Reusable components library: save any node/section as a component, reuse, duplicate, edit, delete.
+- Theme Studio: multiple saved themes on top of the current theme system — create, duplicate, rename, activate, reset, export/import JSON, live preview. Existing presets and the separate Admin theme are untouched.
+- Global design tokens (colors, fonts, spacing, radius, shadows) editable in one place and applied through the existing CSS-variable pipeline.
+
+## Phase 3 — Manual, AI, media, versions
+
+- **User Manual**: editable documentation with categories, ordering, rich content, images/video/code blocks, notes/warnings, and search — backed by new `doc_categories` + `doc_pages` tables and seeded with a full manual covering every admin section.
+- AI assistant panel in the builder that receives the current page + selected node and returns concrete edits, with a diff-style confirmation before applying (uses the existing AI gateway and the current admin-chat pattern).
+- Media library browser (upload, replace, delete, search, metadata) wired into the builder's image pickers, using the existing Cloudinary functions.
+- Version history: snapshots on publish, view and restore.
+- Backup/restore of site configuration, plus new builder preferences in Settings.
+
+## Technical notes
+
+- New tables: `page_section_drafts`, `page_versions`, `builder_components`, `doc_categories`, `doc_pages`. Each with GRANTs, RLS, public read where needed, admin writes gated by `has_permission()`. New permission areas `builder` and `docs` join the existing list.
+- Builder code is lazy-loaded inside `/admin` only — no editor bundle reaches public visitors.
+- Element styles compile to inline style objects + responsive CSS scoped per node, so the public renderer stays light.
+- No changes to auth, existing tables' columns, or existing components' behaviour.
+
+Phase 1 is the meaningful chunk; I'll build it first and check in before continuing to 2 and 3.
