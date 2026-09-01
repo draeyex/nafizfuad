@@ -143,6 +143,30 @@ export type Database = {
         }
         Relationships: []
       }
+      builder_components: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          node: Json
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          node?: Json
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          node?: Json
+          updated_at?: string
+        }
+        Relationships: []
+      }
       categories: {
         Row: {
           created_at: string
@@ -188,6 +212,71 @@ export type Database = {
         }
         Relationships: []
       }
+      doc_categories: {
+        Row: {
+          created_at: string
+          id: string
+          position: number
+          slug: string
+          title: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          position?: number
+          slug: string
+          title: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          position?: number
+          slug?: string
+          title?: string
+        }
+        Relationships: []
+      }
+      doc_pages: {
+        Row: {
+          category_id: string | null
+          content: string
+          created_at: string
+          id: string
+          position: number
+          slug: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          category_id?: string | null
+          content?: string
+          created_at?: string
+          id?: string
+          position?: number
+          slug: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          category_id?: string | null
+          content?: string
+          created_at?: string
+          id?: string
+          position?: number
+          slug?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "doc_pages_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "doc_categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       nav_links: {
         Row: {
           created_at: string
@@ -217,6 +306,50 @@ export type Database = {
           visible?: boolean
         }
         Relationships: []
+      }
+      page_section_drafts: {
+        Row: {
+          created_at: string
+          data: Json
+          id: string
+          live_section_id: string | null
+          page_id: string
+          position: number
+          section_type: string
+          updated_at: string
+          visible: boolean
+        }
+        Insert: {
+          created_at?: string
+          data?: Json
+          id?: string
+          live_section_id?: string | null
+          page_id: string
+          position?: number
+          section_type: string
+          updated_at?: string
+          visible?: boolean
+        }
+        Update: {
+          created_at?: string
+          data?: Json
+          id?: string
+          live_section_id?: string | null
+          page_id?: string
+          position?: number
+          section_type?: string
+          updated_at?: string
+          visible?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "page_section_drafts_page_id_fkey"
+            columns: ["page_id"]
+            isOneToOne: false
+            referencedRelation: "pages"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       page_sections: {
         Row: {
@@ -252,6 +385,38 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "page_sections_page_id_fkey"
+            columns: ["page_id"]
+            isOneToOne: false
+            referencedRelation: "pages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      page_versions: {
+        Row: {
+          created_at: string
+          id: string
+          label: string
+          page_id: string
+          snapshot: Json
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          label?: string
+          page_id: string
+          snapshot?: Json
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          label?: string
+          page_id?: string
+          snapshot?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "page_versions_page_id_fkey"
             columns: ["page_id"]
             isOneToOne: false
             referencedRelation: "pages"
