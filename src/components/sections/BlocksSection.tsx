@@ -1,6 +1,6 @@
 import React from "react";
 import { compileCss, nodeClass, type BuilderNode } from "@/lib/builderNodes";
-import { toEmbedUrl } from "@/lib/youtube";
+import { extractYoutubeId, youtubeEmbedUrl } from "@/lib/youtube";
 
 export type EditorHooks = {
   selectedId?: string | null;
@@ -15,11 +15,11 @@ export type EditorHooks = {
 const isEmbeddable = (url: string) => /youtu\.?be|vimeo/i.test(url);
 
 function videoSrc(url: string): string {
-  try {
-    return toEmbedUrl?.(url) || url;
-  } catch {
-    return url;
-  }
+  const id = extractYoutubeId(url);
+  if (id) return youtubeEmbedUrl(id);
+  const vim = url.match(/vimeo\.com\/(\d+)/);
+  if (vim) return `https://player.vimeo.com/video/${vim[1]}`;
+  return url;
 }
 
 export function RenderNode({ node, editor }: { node: BuilderNode; editor?: EditorHooks }) {
