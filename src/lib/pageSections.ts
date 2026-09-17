@@ -12,6 +12,7 @@ import GallerySection from "@/components/sections/GallerySection";
 import SpacerSection from "@/components/sections/SpacerSection";
 import CtaSection from "@/components/sections/CtaSection";
 import ProjectsSlideshowSection from "@/components/sections/ProjectsSlideshowSection";
+import BlocksSection from "@/components/sections/BlocksSection";
 
 export type SectionTypeDef = {
   type: string;
@@ -49,6 +50,14 @@ const VideosGridSection: React.ComponentType<{ data: any }> = ({ data }) =>
   });
 
 export const SECTION_REGISTRY: Record<string, SectionTypeDef> = {
+  blocks: {
+    type: "blocks",
+    label: "Custom blocks (Website Builder)",
+    description: "Freeform drag & drop elements. Edit in the Website Builder tab.",
+    component: BlocksSection,
+    defaultData: { nodes: [] },
+    fields: [],
+  },
   hero: {
     type: "hero",
     label: "Hero",
