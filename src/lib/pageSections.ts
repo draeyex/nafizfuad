@@ -50,6 +50,14 @@ const VideosGridSection: React.ComponentType<{ data: any }> = ({ data }) =>
   });
 
 export const SECTION_REGISTRY: Record<string, SectionTypeDef> = {
+  blocks: {
+    type: "blocks",
+    label: "Custom blocks (Website Builder)",
+    description: "Freeform drag & drop elements. Edit in the Website Builder tab.",
+    component: BlocksSection,
+    defaultData: { nodes: [] },
+    fields: [],
+  },
   hero: {
     type: "hero",
     label: "Hero",
