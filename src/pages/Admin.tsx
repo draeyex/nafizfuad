@@ -13,6 +13,7 @@ import { uploadToCloudinary, deleteFromCloudinary } from "@/lib/cloudinary";
 import { extractYoutubeId, youtubeThumbnail } from "@/lib/youtube";
 import AnalyticsDashboard from "@/components/AnalyticsDashboard";
 import AdminVideosManager from "@/components/AdminVideosManager";
+import AdminWebsiteBuilder from "@/components/AdminWebsiteBuilder";
 import AdminPagesManager from "@/components/AdminPagesManager";
 import AdminNavManager from "@/components/AdminNavManager";
 import AdminThemeManager from "@/components/AdminThemeManager";
@@ -74,9 +75,9 @@ function toSlug(title: string): string {
   return title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 }
 
-type TabType = "analytics" | "appearance" | "admin-theme" | "messages" | "pages" | "navigation" | "scrolling" | "cursor" | "about" | "projects" | "awards" | "photography" | "videos" | "users" | "settings";
+type TabType = "analytics" | "appearance" | "admin-theme" | "messages" | "pages" | "builder" | "navigation" | "scrolling" | "cursor" | "about" | "projects" | "awards" | "photography" | "videos" | "users" | "settings";
 
-const ALL_TAB_KEYS: TabType[] = ["analytics", "appearance", "admin-theme", "pages", "navigation", "scrolling", "cursor", "messages", "about", "projects", "awards", "photography", "videos", "users", "settings"];
+const ALL_TAB_KEYS: TabType[] = ["analytics", "appearance", "admin-theme", "pages", "builder", "navigation", "scrolling", "cursor", "messages", "about", "projects", "awards", "photography", "videos", "users", "settings"];
 
 type AboutBlock = {
   id: string;
@@ -798,6 +799,7 @@ const Admin = () => {
     { key: "scrolling", label: "Scrolling", icon: <MousePointer2 size={16} />, group: "Design" },
     { key: "cursor", label: "Cursor", icon: <MousePointerClick size={16} />, group: "Design" },
     { key: "pages", label: "Pages", icon: <FileText size={16} />, group: "Content" },
+    { key: "builder", label: "Website Builder", icon: <LayoutIcon size={16} />, group: "Content" },
     { key: "about", label: "About", icon: <FileText size={16} />, count: aboutBlocks.length, group: "Content" },
     { key: "projects", label: "Projects", icon: <FileText size={16} />, count: projects.length, group: "Content" },
     { key: "awards", label: "Awards", icon: <Star size={16} />, count: awards.length, group: "Content" },
@@ -921,6 +923,8 @@ const Admin = () => {
         {tab === "admin-theme" && <AdminPanelThemeManager theme={adminTheme} onChange={setAdminTheme} />}
 
         {tab === "pages" && <AdminPagesManager />}
+
+        {tab === "builder" && <AdminWebsiteBuilder />}
 
         {tab === "navigation" && <AdminNavManager />}
 
