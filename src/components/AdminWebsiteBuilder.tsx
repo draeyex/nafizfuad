@@ -21,8 +21,8 @@ const DEVICES: { key: Breakpoint; label: string; width: number; icon: React.Reac
 
 const uidSection = () => `new-${Math.random().toString(36).slice(2, 10)}`;
 
-const field = "w-full px-2 py-1.5 text-xs bg-transparent border border-border rounded focus:outline-none focus:border-accent";
-const lbl = "block text-[10px] uppercase tracking-wider text-muted-foreground mb-1";
+const field = "builder-field w-full px-2.5 py-2 text-xs rounded focus:outline-none";
+const lbl = "builder-label block text-[10px] uppercase mb-1";
 
 const AdminWebsiteBuilder = () => {
   const { data: pages = [] } = usePages();
@@ -62,7 +62,7 @@ const AdminWebsiteBuilder = () => {
     const def = SECTION_REGISTRY[type];
     const s: DraftSection = {
       id: uidSection(),
-      page_id: activePageId!,
+      page_id: activePageId ?? "",
       live_section_id: null,
       section_type: type,
       position: sections.length,
@@ -148,14 +148,15 @@ const AdminWebsiteBuilder = () => {
     if (!targetId) {
       setNodes([...tree, node]);
     } else if (position === "inside" && canHaveChildren(findNode(tree, targetId)?.type as any)) {
-      tree = updateNode(tree, targetId, (n) => ({ ...n, children: [...(n.children || []), node!] }));
+      const droppedNode = node;
+      tree = updateNode(tree, targetId, (n) => ({ ...n, children: [...(n.children || []), droppedNode] }));
       setNodes(tree);
     } else {
       const insertRelative = (list: BuilderNode[]): BuilderNode[] => {
         const i = list.findIndex((n) => n.id === targetId);
         if (i >= 0) {
           const next = [...list];
-          next.splice(position === "before" ? i : i + 1, 0, node!);
+          next.splice(position === "before" ? i : i + 1, 0, node);
           return next;
         }
         return list.map((n) => (n.children ? { ...n, children: insertRelative(n.children) } : n));
@@ -165,66 +166,72 @@ const AdminWebsiteBuilder = () => {
     setSelectedNodeId(node.id);
   };
 
-  const deviceWidth = DEVICES.find((d) => d.key === device)!.width;
+  const activeDevice = DEVICES.find((d) => d.key === device) ?? DEVICES[0];
+  const deviceWidth = activeDevice.width;
 
   /* ---------------- render ---------------- */
 
   if (!pages.length) return <p className="text-sm text-muted-foreground">No pages yet. Create one in the Pages tab.</p>;
 
   return (
-    <div className="space-y-3">
+    <div className="builder-workspace">
       {/* Toolbar */}
-      <div className="flex flex-wrap items-center gap-2 border border-border rounded p-2">
+      <div className="builder-toolbar flex flex-wrap items-center gap-2 px-3 py-2">
+        <div className="builder-brand mr-1 flex items-center gap-2">
+          <span className="builder-brand-mark" aria-hidden="true" />
+          <span className="text-xs font-semibold">Studio</span>
+        </div>
         <select
           value={activePageId}
           onChange={(e) => { setPageId(e.target.value); setSelectedSectionId(null); setSelectedNodeId(null); }}
-          className={`${field} w-auto min-w-[180px]`}
+          className={`${field} builder-page-select w-auto min-w-[190px]`}
         >
           {pages.map((p) => (
             <option key={p.id} value={p.id}>{p.title} — /{p.slug}</option>
           ))}
         </select>
 
-        <div className="flex items-center border border-border rounded overflow-hidden">
+        <div className="builder-device-switch flex items-center overflow-hidden">
           {DEVICES.map((d) => (
             <button
               key={d.key}
               onClick={() => setDevice(d.key)}
               title={d.label}
-              className={`px-2.5 py-1.5 ${device === d.key ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-secondary"}`}
+              aria-label={`${d.label} preview`}
+              className={`builder-icon-button px-2.5 py-1.5 ${device === d.key ? "is-active" : ""}`}
             >
               {d.icon}
             </button>
           ))}
         </div>
 
-        <button onClick={builder.undo} disabled={!builder.canUndo} title="Undo"
-          className="p-2 border border-border rounded disabled:opacity-40 hover:bg-secondary"><Undo2 size={15} /></button>
-        <button onClick={builder.redo} disabled={!builder.canRedo} title="Redo"
-          className="p-2 border border-border rounded disabled:opacity-40 hover:bg-secondary"><Redo2 size={15} /></button>
+        <button onClick={builder.undo} disabled={!builder.canUndo} title="Undo" aria-label="Undo"
+          className="builder-icon-button p-2 disabled:opacity-40"><Undo2 size={15} /></button>
+        <button onClick={builder.redo} disabled={!builder.canRedo} title="Redo" aria-label="Redo"
+          className="builder-icon-button p-2 disabled:opacity-40"><Redo2 size={15} /></button>
 
         <div className="ml-auto flex items-center gap-2">
-          <span className="text-[11px] text-muted-foreground">
+          <span className={`builder-save-state text-[11px] ${builder.dirty ? "is-dirty" : ""}`}>
             {builder.saving ? "Saving…" : builder.dirty ? "Unsaved changes" : builder.lastSavedAt ? `Saved ${builder.lastSavedAt.toLocaleTimeString()}` : "Draft"}
           </span>
           <button onClick={() => setShowVersions((v) => !v)}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs border border-border rounded hover:bg-secondary">
+            className={`builder-secondary-button flex items-center gap-1.5 px-3 py-1.5 text-xs ${showVersions ? "is-active" : ""}`}>
             <History size={14} /> Versions
           </button>
           <button onClick={() => builder.save()}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs border border-border rounded hover:bg-secondary">
+            className="builder-secondary-button flex items-center gap-1.5 px-3 py-1.5 text-xs">
             <Save size={14} /> Save draft
           </button>
           <button
             onClick={async () => { await builder.publish(`Published ${new Date().toLocaleString()}`); refreshVersions(); }}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs rounded bg-primary text-primary-foreground hover:opacity-90">
+            className="builder-primary-button flex items-center gap-1.5 px-3 py-1.5 text-xs">
             <UploadCloud size={14} /> Publish
           </button>
         </div>
       </div>
 
       {showVersions && (
-        <div className="border border-border rounded p-3 space-y-2">
+        <div className="builder-versions p-3 space-y-2">
           <div className="flex items-center justify-between">
             <p className="text-xs uppercase tracking-wider text-muted-foreground">Version history</p>
             <button onClick={builder.discard} className="text-[11px] text-muted-foreground hover:text-foreground underline">
@@ -245,27 +252,27 @@ const AdminWebsiteBuilder = () => {
       )}
 
       {/* Three panes */}
-      <div className="grid grid-cols-1 lg:grid-cols-[230px_minmax(0,1fr)_280px] gap-3">
+      <div className="builder-panes">
         {/* LEFT — sections + palette */}
-        <div className="border border-border rounded p-3 space-y-4 max-h-[75vh] overflow-y-auto">
-          <div>
-            <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-2">Sections</p>
+        <div className="builder-pane builder-left-pane overflow-y-auto">
+          <div className="builder-pane-header"><span>Layers</span><span className="builder-count">{sections.length}</span></div>
+          <div className="p-2">
             <div className="space-y-1">
               {sections.map((s) => (
                 <div
                   key={s.id}
-                  className={`flex items-center gap-1 px-2 py-1.5 rounded text-xs cursor-pointer ${
-                    selectedSectionId === s.id ? "bg-primary text-primary-foreground" : "hover:bg-secondary"
+                  className={`builder-layer-row flex items-center gap-1 px-2 py-2 text-xs cursor-pointer ${
+                    selectedSectionId === s.id ? "is-active" : ""
                   }`}
                   onClick={() => { setSelectedSectionId(s.id); setSelectedNodeId(null); }}
                 >
                   <span className="flex-1 truncate">{SECTION_REGISTRY[s.section_type]?.label || s.section_type}</span>
-                  <button onClick={(e) => { e.stopPropagation(); patchSection(s.id, { visible: !s.visible }); }} title="Toggle visibility">
+                  <button aria-label="Toggle section visibility" onClick={(e) => { e.stopPropagation(); patchSection(s.id, { visible: !s.visible }); }} title="Toggle visibility">
                     {s.visible ? <Eye size={12} /> : <EyeOff size={12} className="opacity-50" />}
                   </button>
-                  <button onClick={(e) => { e.stopPropagation(); moveSection(s.id, -1); }}><ChevronUp size={12} /></button>
-                  <button onClick={(e) => { e.stopPropagation(); moveSection(s.id, 1); }}><ChevronDown size={12} /></button>
-                  <button onClick={(e) => { e.stopPropagation(); deleteSection(s.id); }}><Trash2 size={12} /></button>
+                  <button aria-label="Move section up" onClick={(e) => { e.stopPropagation(); moveSection(s.id, -1); }}><ChevronUp size={12} /></button>
+                  <button aria-label="Move section down" onClick={(e) => { e.stopPropagation(); moveSection(s.id, 1); }}><ChevronDown size={12} /></button>
+                  <button aria-label="Delete section" onClick={(e) => { e.stopPropagation(); deleteSection(s.id); }}><Trash2 size={12} /></button>
                 </div>
               ))}
               {sections.length === 0 && <p className="text-[11px] text-muted-foreground">No sections yet.</p>}
@@ -283,8 +290,8 @@ const AdminWebsiteBuilder = () => {
           </div>
 
           {selectedSection?.section_type === "blocks" && (
-            <div>
-              <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-2">Elements — drag onto canvas</p>
+            <div className="builder-components border-t mt-3 pt-1">
+              <div className="builder-pane-header -mx-2 mb-2"><span>Components</span><Plus size={13} /></div>
               {["Layout", "Content", "Media", "Advanced"].map((g) => (
                 <div key={g} className="mb-2">
                   <p className="text-[10px] text-muted-foreground/70 mb-1">{g}</p>
@@ -295,7 +302,7 @@ const AdminWebsiteBuilder = () => {
                         draggable
                         onDragStart={(e) => e.dataTransfer.setData("builder/palette", p.type)}
                         onClick={() => addNode(p.type)}
-                        className="px-2 py-1 text-[11px] border border-border rounded hover:bg-secondary text-left truncate"
+                        className="builder-component-tile px-2 py-1.5 text-[11px] text-left truncate"
                       >
                         {p.label}
                       </button>
@@ -308,12 +315,18 @@ const AdminWebsiteBuilder = () => {
         </div>
 
         {/* CENTER — canvas */}
-        <div className="border border-border rounded bg-neutral-100 dark:bg-neutral-900 p-3 overflow-auto max-h-[75vh]">
+        <div className="builder-stage overflow-auto">
+          <div className="builder-stage-bar">
+            <div className="builder-browser-dots" aria-hidden="true"><i /><i /><i /></div>
+            <span className="truncate">/{page?.slug ?? "preview"}</span>
+            <span>{deviceWidth}px</span>
+          </div>
+          <div className="builder-stage-scroll">
           {builder.loading ? (
             <p className="text-xs text-muted-foreground p-6">Loading…</p>
           ) : (
             <div
-              className="mx-auto bg-white text-black shadow-sm transition-[width] duration-200"
+              className="builder-canvas mx-auto bg-white text-black transition-[width] duration-200"
               style={{ width: Math.min(deviceWidth, 1600) }}
               onDragOver={(e) => e.preventDefault()}
               onDrop={(e) => selectedSection?.section_type === "blocks" && onDropNode(null, "after", e)}
@@ -327,7 +340,7 @@ const AdminWebsiteBuilder = () => {
                   <div
                     key={s.id}
                     onClick={() => setSelectedSectionId(s.id)}
-                    className={isActive ? "outline outline-2 outline-[#2563eb] outline-offset-[-2px]" : ""}
+                    className={isActive ? "builder-selected-section" : ""}
                   >
                     {s.section_type === "blocks" && isActive ? (
                       <NodeTree
@@ -352,13 +365,13 @@ const AdminWebsiteBuilder = () => {
               )}
             </div>
           )}
+          </div>
         </div>
 
         {/* RIGHT — inspector */}
-        <div className="border border-border rounded p-3 space-y-4 max-h-[75vh] overflow-y-auto">
-          <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
-            Inspector — {DEVICES.find((d) => d.key === device)!.label}
-          </p>
+        <div className="builder-pane builder-inspector overflow-y-auto">
+          <div className="builder-pane-header sticky top-0 z-10"><span>Inspector</span><span>{activeDevice.label}</span></div>
+          <div className="p-3 space-y-4">
 
           {!selectedSection && <p className="text-xs text-muted-foreground">Select a section on the canvas.</p>}
 
@@ -377,8 +390,8 @@ const AdminWebsiteBuilder = () => {
             <div className="space-y-3">
               <div className="flex items-center gap-2">
                 <span className="text-xs font-medium capitalize flex-1">{selectedNode.type}</span>
-                <button onClick={duplicateNode} title="Duplicate" className="p-1 border border-border rounded hover:bg-secondary"><Copy size={12} /></button>
-                <button onClick={deleteNode} title="Delete" className="p-1 border border-border rounded hover:bg-secondary"><Trash2 size={12} /></button>
+                <button onClick={duplicateNode} title="Duplicate" aria-label="Duplicate element" className="builder-icon-button p-1.5"><Copy size={12} /></button>
+                <button onClick={deleteNode} title="Delete" aria-label="Delete element" className="builder-icon-button p-1.5"><Trash2 size={12} /></button>
               </div>
 
               <NodeProps node={selectedNode} setProp={setProp} />
@@ -474,13 +487,15 @@ const AdminWebsiteBuilder = () => {
               </div>
             </div>
           )}
+          </div>
         </div>
       </div>
 
       {page && (
-        <p className="text-[11px] text-muted-foreground">
-          Editing a draft of <span className="font-medium">/{page.slug}</span>. Publish to make changes live.
-        </p>
+        <div className="builder-statusbar">
+          <span className="flex items-center gap-1.5"><i /> Draft connected</span>
+          <span>Editing /{page.slug} · Publish to make changes live</span>
+        </div>
       )}
     </div>
   );
