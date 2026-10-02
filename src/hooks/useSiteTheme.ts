@@ -11,6 +11,8 @@ import { supabase } from "@/integrations/supabase/client";
 export type SiteTheme = {
   /** Key of the applied preset, or "custom" once anything is fine-tuned. */
   preset?: string;
+  /** Optional composition retained when a preset is fine-tuned. */
+  visual_style?: "gallery-atelier";
 
   // Typography
   font_display: string;
@@ -205,6 +207,7 @@ export const SITE_THEME_PRESETS: SiteThemePreset[] = [
   }),
 
   p("gallery-atelier", "Gallery Atelier", "An airy, experimental exhibition for architecture and images.", ["#fcfcfa", "#222a28", "#9e5039"], {
+    visual_style: "gallery-atelier",
     font_display: "Space Grotesk", font_body: "Manrope", font_hero: "Space Grotesk",
     base_font_size: 16, heading_weight: 600, body_weight: 400,
     heading_tracking: 0, body_tracking: 0, body_line_height: 1.75, heading_line_height: 1.12,

@@ -7,7 +7,7 @@ const FONT_LINK_ID = "site-theme-fonts";
 /** Applies a theme to the document without waiting for a re-render. */
 export function applyThemeToDocument(theme: SiteTheme) {
   const root = document.documentElement;
-  if (theme.preset === "gallery-atelier") root.dataset.siteTheme = "gallery-atelier";
+  if (theme.visual_style === "gallery-atelier" || theme.preset === "gallery-atelier") root.dataset.siteTheme = "gallery-atelier";
   else delete root.dataset.siteTheme;
   const vars = themeToCssVars(theme);
   for (const [k, v] of Object.entries(vars)) root.style.setProperty(k, v);
