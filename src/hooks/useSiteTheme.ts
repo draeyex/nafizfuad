@@ -203,6 +203,16 @@ export const SITE_THEME_PRESETS: SiteThemePreset[] = [
     color_primary: "345 55% 60%", color_accent: "345 55% 60%", color_border: "348 30% 91%", color_card: "350 45% 96%",
     radius: 1, card_radius: 1.25, image_radius: 1, card_shadow: "sm", card_padding: 1.5,
   }),
+
+  p("gallery-atelier", "Gallery Atelier", "An airy, experimental exhibition for architecture and images.", ["#fcfcfa", "#222a28", "#9e5039"], {
+    font_display: "Space Grotesk", font_body: "Manrope", font_hero: "Space Grotesk",
+    base_font_size: 16, heading_weight: 600, body_weight: 400,
+    heading_tracking: 0, body_tracking: 0, body_line_height: 1.75, heading_line_height: 1.12,
+    color_background: "60 20% 99%", color_foreground: "162 10% 15%", color_muted_foreground: "162 7% 39%",
+    color_primary: "162 10% 15%", color_accent: "14 47% 42%", color_border: "150 7% 84%", color_card: "60 20% 99%",
+    radius: 0, card_radius: 0, image_radius: 0, card_border_width: 0,
+    card_shadow: "none", card_padding: 1.5, grid_gap: 2.5, section_spacing: 9,
+  }),
 ];
 
 /** Curated Google Fonts offered in the admin panel. */
