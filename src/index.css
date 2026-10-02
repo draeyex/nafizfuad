@@ -288,6 +288,9 @@
   padding: 1.25rem 0;
   background: transparent;
 }
+:root[data-site-theme="gallery-atelier"] body:not(:has(.admin-shell)) #contact form {
+  min-width: 0;
+}
 :root[data-site-theme="gallery-atelier"] body:not(:has(.admin-shell)) #projects h2,
 :root[data-site-theme="gallery-atelier"] body:not(:has(.admin-shell)) #awards h2,
 :root[data-site-theme="gallery-atelier"] body:not(:has(.admin-shell)) #services h2,
