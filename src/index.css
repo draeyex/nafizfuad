@@ -230,26 +230,18 @@
   --accent-foreground: 60 20% 99%;
   --ring: 14 47% 42%;
 }
-:root[data-site-theme="gallery-atelier"] body {
+:root[data-site-theme="gallery-atelier"] body:not(:has(.admin-shell)) #about:has(> .container),
+:root[data-site-theme="gallery-atelier"] body:not(:has(.admin-shell)) #projects:has(> .container),
+:root[data-site-theme="gallery-atelier"] body:not(:has(.admin-shell)) #awards:has(> .container),
+:root[data-site-theme="gallery-atelier"] body:not(:has(.admin-shell)) #services:has(> .container),
+:root[data-site-theme="gallery-atelier"] body:not(:has(.admin-shell)) #contact:has(> .container) {
   background: hsl(var(--background));
 }
-:root[data-site-theme="gallery-atelier"] body:has(.admin-shell) {
-  /* The admin workspace keeps its own layout and control styling. */
-  background: hsl(var(--background));
-}
-:root[data-site-theme="gallery-atelier"] body:not(:has(.admin-shell)) #home + section,
-:root[data-site-theme="gallery-atelier"] body:not(:has(.admin-shell)) #about,
-:root[data-site-theme="gallery-atelier"] body:not(:has(.admin-shell)) #projects,
-:root[data-site-theme="gallery-atelier"] body:not(:has(.admin-shell)) #awards,
-:root[data-site-theme="gallery-atelier"] body:not(:has(.admin-shell)) #services,
-:root[data-site-theme="gallery-atelier"] body:not(:has(.admin-shell)) #contact {
-  background: hsl(var(--background));
-}
-:root[data-site-theme="gallery-atelier"] body:not(:has(.admin-shell)) #about,
-:root[data-site-theme="gallery-atelier"] body:not(:has(.admin-shell)) #projects,
-:root[data-site-theme="gallery-atelier"] body:not(:has(.admin-shell)) #awards,
-:root[data-site-theme="gallery-atelier"] body:not(:has(.admin-shell)) #services,
-:root[data-site-theme="gallery-atelier"] body:not(:has(.admin-shell)) #contact {
+:root[data-site-theme="gallery-atelier"] body:not(:has(.admin-shell)) #about:has(> .container),
+:root[data-site-theme="gallery-atelier"] body:not(:has(.admin-shell)) #projects:has(> .container),
+:root[data-site-theme="gallery-atelier"] body:not(:has(.admin-shell)) #awards:has(> .container),
+:root[data-site-theme="gallery-atelier"] body:not(:has(.admin-shell)) #services:has(> .container),
+:root[data-site-theme="gallery-atelier"] body:not(:has(.admin-shell)) #contact:has(> .container) {
   padding-top: clamp(5rem, 11vh, 10rem);
   padding-bottom: clamp(5rem, 11vh, 10rem);
 }
