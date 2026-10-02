@@ -218,6 +218,107 @@
   }
 }
 
+/* Gallery Atelier — an opt-in exhibition treatment, scoped away from the editor. */
+:root[data-site-theme="gallery-atelier"] {
+  --secondary: 60 9% 96%;
+  --secondary-foreground: 162 10% 15%;
+  --muted: 150 7% 93%;
+  --card-foreground: 162 10% 15%;
+  --popover: 60 20% 99%;
+  --popover-foreground: 162 10% 15%;
+  --primary-foreground: 60 20% 99%;
+  --accent-foreground: 60 20% 99%;
+  --ring: 14 47% 42%;
+}
+:root[data-site-theme="gallery-atelier"] body {
+  background: hsl(var(--background));
+}
+:root[data-site-theme="gallery-atelier"] body:has(.admin-shell) {
+  /* The admin workspace keeps its own layout and control styling. */
+  background: hsl(var(--background));
+}
+:root[data-site-theme="gallery-atelier"] body:not(:has(.admin-shell)) #home + section,
+:root[data-site-theme="gallery-atelier"] body:not(:has(.admin-shell)) #about,
+:root[data-site-theme="gallery-atelier"] body:not(:has(.admin-shell)) #projects,
+:root[data-site-theme="gallery-atelier"] body:not(:has(.admin-shell)) #awards,
+:root[data-site-theme="gallery-atelier"] body:not(:has(.admin-shell)) #services,
+:root[data-site-theme="gallery-atelier"] body:not(:has(.admin-shell)) #contact {
+  background: hsl(var(--background));
+}
+:root[data-site-theme="gallery-atelier"] body:not(:has(.admin-shell)) #about,
+:root[data-site-theme="gallery-atelier"] body:not(:has(.admin-shell)) #projects,
+:root[data-site-theme="gallery-atelier"] body:not(:has(.admin-shell)) #awards,
+:root[data-site-theme="gallery-atelier"] body:not(:has(.admin-shell)) #services,
+:root[data-site-theme="gallery-atelier"] body:not(:has(.admin-shell)) #contact {
+  padding-top: clamp(5rem, 11vh, 10rem);
+  padding-bottom: clamp(5rem, 11vh, 10rem);
+}
+:root[data-site-theme="gallery-atelier"] body:not(:has(.admin-shell)) #about > .container > .grid {
+  max-width: 76rem;
+  border: 0;
+  gap: clamp(2rem, 6vw, 7rem);
+  overflow: visible;
+}
+:root[data-site-theme="gallery-atelier"] body:not(:has(.admin-shell)) #about > .container > .grid > div {
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+:root[data-site-theme="gallery-atelier"] body:not(:has(.admin-shell)) #about > .container > .grid > div:first-child > div {
+  max-width: 25rem;
+}
+:root[data-site-theme="gallery-atelier"] body:not(:has(.admin-shell)) #about img,
+:root[data-site-theme="gallery-atelier"] body:not(:has(.admin-shell)) .themed-image {
+  border-radius: 0;
+}
+:root[data-site-theme="gallery-atelier"] body:not(:has(.admin-shell)) #projects .grid,
+:root[data-site-theme="gallery-atelier"] body:not(:has(.admin-shell)) #awards .grid {
+  gap: clamp(1.5rem, 4vw, 4.5rem) clamp(1rem, 3vw, 3rem);
+}
+:root[data-site-theme="gallery-atelier"] body:not(:has(.admin-shell)) #projects .grid > div:nth-child(4n + 2),
+:root[data-site-theme="gallery-atelier"] body:not(:has(.admin-shell)) #awards .grid > div:nth-child(4n + 2) {
+  padding-top: clamp(0px, 4vw, 4rem);
+}
+:root[data-site-theme="gallery-atelier"] body:not(:has(.admin-shell)) #projects .grid > div:nth-child(4n + 4),
+:root[data-site-theme="gallery-atelier"] body:not(:has(.admin-shell)) #awards .grid > div:nth-child(4n + 4) {
+  padding-top: clamp(0px, 7vw, 7rem);
+}
+:root[data-site-theme="gallery-atelier"] body:not(:has(.admin-shell)) #projects .grid img,
+:root[data-site-theme="gallery-atelier"] body:not(:has(.admin-shell)) #awards .grid img {
+  transition: transform 800ms cubic-bezier(.2,.7,.2,1), filter 600ms ease;
+}
+:root[data-site-theme="gallery-atelier"] body:not(:has(.admin-shell)) #projects .grid > div:hover img,
+:root[data-site-theme="gallery-atelier"] body:not(:has(.admin-shell)) #awards .grid > div:hover img {
+  filter: saturate(1.07);
+}
+:root[data-site-theme="gallery-atelier"] body:not(:has(.admin-shell)) #services .grid > div {
+  border-width: 0 0 1px 0;
+  padding: 1.25rem 0;
+  background: transparent;
+}
+:root[data-site-theme="gallery-atelier"] body:not(:has(.admin-shell)) #projects h2,
+:root[data-site-theme="gallery-atelier"] body:not(:has(.admin-shell)) #awards h2,
+:root[data-site-theme="gallery-atelier"] body:not(:has(.admin-shell)) #services h2,
+:root[data-site-theme="gallery-atelier"] body:not(:has(.admin-shell)) #contact h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+:root[data-site-theme="gallery-atelier"] body:not(:has(.admin-shell)) main section:has(> .container > .grid img) .grid img {
+  border-radius: 0;
+}
+@media (max-width: 767px) {
+  :root[data-site-theme="gallery-atelier"] body:not(:has(.admin-shell)) #projects .grid > div,
+  :root[data-site-theme="gallery-atelier"] body:not(:has(.admin-shell)) #awards .grid > div {
+    padding-top: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-site-theme="gallery-atelier"] body:not(:has(.admin-shell)) #projects img,
+  :root[data-site-theme="gallery-atelier"] body:not(:has(.admin-shell)) #awards img {
+    transition: none;
+  }
+}
+
 /* ---- Stacked section scrolling (admin-controlled) ---- */
 .section-stack {
   position: sticky;
