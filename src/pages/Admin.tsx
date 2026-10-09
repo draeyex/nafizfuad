@@ -137,6 +137,7 @@ const Admin = () => {
 
   const [uploading, setUploading] = useState(false);
   const [exporting, setExporting] = useState<"projects" | "awards" | "photography" | null>(null);
+  const [exportingId, setExportingId] = useState<string | null>(null);
   const [currentUserEmail, setCurrentUserEmail] = useState("");
   const navigate = useNavigate();
 
@@ -186,6 +187,25 @@ const Admin = () => {
       });
     } finally {
       setExporting(null);
+    }
+  };
+
+  const downloadOne = async (
+    kind: "projects" | "awards" | "photography",
+    record: DbProject | DbAward | DbPhoto,
+  ) => {
+    setExportingId(record.id);
+    try {
+      await downloadPortfolioArchive(kind, [record]);
+      toast({ title: `"${record.title}" downloaded`, description: "The ZIP includes its details and available images." });
+    } catch (error) {
+      toast({
+        title: "Download failed",
+        description: error instanceof Error ? error.message : "Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setExportingId(null);
     }
   };
 
