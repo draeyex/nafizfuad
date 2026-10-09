@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
-import { Trash2, Copy, ArrowLeft, RefreshCw, LogOut, Plus, Edit2, X, Upload, Shield, ShieldCheck, Settings, Users, Eye, EyeOff, ChevronDown, ChevronUp, BarChart3, Video, FileText, Palette, MousePointer2, MousePointerClick, Star, Mail, Menu as MenuIcon, Image as ImageIcon, LayoutTemplate as LayoutIcon } from "lucide-react";
+import { Trash2, Copy, ArrowLeft, RefreshCw, LogOut, Plus, Edit2, X, Upload, Download, Shield, ShieldCheck, Settings, Users, Eye, EyeOff, ChevronDown, ChevronUp, BarChart3, Video, FileText, Palette, MousePointer2, MousePointerClick, Star, Mail, Menu as MenuIcon, Image as ImageIcon, LayoutTemplate as LayoutIcon } from "lucide-react";
 
 import { Link, useNavigate } from "react-router-dom";
 import DeleteConfirmDialog from "@/components/DeleteConfirmDialog";
@@ -24,6 +24,7 @@ import AdminCursorManager from "@/components/AdminCursorManager";
 import UserPermissionsEditor from "@/components/UserPermissionsEditor";
 import { useMyPermissions, useUserPermissionsAdmin, type PermissionArea } from "@/hooks/usePermissions";
 import { setAdminContext } from "@/lib/adminContext";
+import { downloadPortfolioArchive } from "@/lib/portfolioExport";
 import { Sparkles } from "lucide-react";
 
 
@@ -135,6 +136,7 @@ const Admin = () => {
   }, [adminTheme.font_ui]);
 
   const [uploading, setUploading] = useState(false);
+  const [exporting, setExporting] = useState<"projects" | "awards" | "photography" | null>(null);
   const [currentUserEmail, setCurrentUserEmail] = useState("");
   const navigate = useNavigate();
 
@@ -166,6 +168,25 @@ const Admin = () => {
     }
     onUpdate([...current, { src: youtubeThumbnail(id, "max"), caption: "", youtube_id: id }]);
     resetUrl();
+  };
+
+  const downloadAll = async (
+    kind: "projects" | "awards" | "photography",
+    records: DbProject[] | DbAward[] | DbPhoto[],
+  ) => {
+    setExporting(kind);
+    try {
+      await downloadPortfolioArchive(kind, records);
+      toast({ title: `${records.length} ${kind} downloaded`, description: "The ZIP includes content details and available images." });
+    } catch (error) {
+      toast({
+        title: "Download failed",
+        description: error instanceof Error ? error.message : "Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setExporting(null);
+    }
   };
 
   // Categories
@@ -1147,7 +1168,11 @@ const Admin = () => {
               )}
             </div>
 
-            <div className="flex justify-end mb-4">
+            <div className="flex flex-wrap justify-end gap-2 mb-4">
+              <button onClick={() => downloadAll("projects", projects)} disabled={projects.length === 0 || exporting !== null}
+                className="flex items-center gap-2 px-4 py-2 border border-border text-sm rounded hover:bg-secondary disabled:opacity-50 transition-colors">
+                <Download size={16} /> {exporting === "projects" ? "Preparing ZIP…" : "Download all"}
+              </button>
               <button onClick={() => { setEditingProject({ ...emptyProject }); setEditingProjectId(null); }}
                 className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground text-sm rounded hover:bg-primary/90 transition-colors">
                 <Plus size={16} /> Add Project
@@ -1284,7 +1309,11 @@ const Admin = () => {
         {/* ===== AWARDS TAB ===== */}
         {tab === "awards" && !editingAward && (
           <>
-            <div className="flex justify-end mb-4">
+            <div className="flex flex-wrap justify-end gap-2 mb-4">
+              <button onClick={() => downloadAll("awards", awards)} disabled={awards.length === 0 || exporting !== null}
+                className="flex items-center gap-2 px-4 py-2 border border-border text-sm rounded hover:bg-secondary disabled:opacity-50 transition-colors">
+                <Download size={16} /> {exporting === "awards" ? "Preparing ZIP…" : "Download all"}
+              </button>
               <button onClick={() => { setEditingAward({ ...emptyAward }); setEditingAwardId(null); }}
                 className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground text-sm rounded hover:bg-primary/90 transition-colors">
                 <Plus size={16} /> Add Award
@@ -1387,7 +1416,11 @@ const Admin = () => {
         {/* ===== PHOTOGRAPHY TAB ===== */}
         {tab === "photography" && !editingPhoto && (
           <>
-            <div className="flex justify-end mb-4">
+            <div className="flex flex-wrap justify-end gap-2 mb-4">
+              <button onClick={() => downloadAll("photography", photos)} disabled={photos.length === 0 || exporting !== null}
+                className="flex items-center gap-2 px-4 py-2 border border-border text-sm rounded hover:bg-secondary disabled:opacity-50 transition-colors">
+                <Download size={16} /> {exporting === "photography" ? "Preparing ZIP…" : "Download all"}
+              </button>
               <button onClick={() => { setEditingPhoto({ ...emptyPhoto }); setEditingPhotoId(null); }}
                 className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground text-sm rounded hover:bg-primary/90 transition-colors">
                 <Plus size={16} /> Add Photo
