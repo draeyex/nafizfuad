@@ -137,6 +137,7 @@ const Admin = () => {
 
   const [uploading, setUploading] = useState(false);
   const [exporting, setExporting] = useState<"projects" | "awards" | "photography" | null>(null);
+  const [exportingId, setExportingId] = useState<string | null>(null);
   const [currentUserEmail, setCurrentUserEmail] = useState("");
   const navigate = useNavigate();
 
@@ -186,6 +187,25 @@ const Admin = () => {
       });
     } finally {
       setExporting(null);
+    }
+  };
+
+  const downloadOne = async (
+    kind: "projects" | "awards" | "photography",
+    record: DbProject | DbAward | DbPhoto,
+  ) => {
+    setExportingId(record.id);
+    try {
+      await downloadPortfolioArchive(kind, [record]);
+      toast({ title: `"${record.title}" downloaded`, description: "The ZIP includes its details and available images." });
+    } catch (error) {
+      toast({
+        title: "Download failed",
+        description: error instanceof Error ? error.message : "Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setExportingId(null);
     }
   };
 
@@ -1193,6 +1213,9 @@ const Admin = () => {
                     <div className="flex gap-1 shrink-0">
                       <button onClick={() => { setEditingProject({ ...p, long_description: p.long_description || "", status: p.status || "", size: p.size || "", image_url: p.image_url || "", image_public_id: p.image_public_id || "", gallery: p.gallery || [], credits: p.credits || [], position: p.position || 0 }); setEditingProjectId(p.id); }}
                         className="p-2 text-muted-foreground hover:text-foreground transition-colors"><Edit2 size={14} /></button>
+                      <button onClick={() => downloadOne("projects", p)} disabled={exportingId !== null} title="Download this project"
+                        className="p-2 text-muted-foreground hover:text-foreground transition-colors disabled:opacity-50">
+                        {exportingId === p.id ? <RefreshCw size={14} className="animate-spin" /> : <Download size={14} />}</button>
                       <button onClick={() => confirmDeleteProject(p)} className="p-2 text-muted-foreground hover:text-destructive transition-colors"><Trash2 size={14} /></button>
                     </div>
                   </div>
@@ -1334,6 +1357,9 @@ const Admin = () => {
                     <div className="flex gap-1 shrink-0">
                       <button onClick={() => { setEditingAward({ ...a, image_url: a.image_url || "", image_public_id: a.image_public_id || "", gallery: a.gallery || [], position: a.position || 0 }); setEditingAwardId(a.id); }}
                         className="p-2 text-muted-foreground hover:text-foreground transition-colors"><Edit2 size={14} /></button>
+                      <button onClick={() => downloadOne("awards", a)} disabled={exportingId !== null} title="Download this award"
+                        className="p-2 text-muted-foreground hover:text-foreground transition-colors disabled:opacity-50">
+                        {exportingId === a.id ? <RefreshCw size={14} className="animate-spin" /> : <Download size={14} />}</button>
                       <button onClick={() => confirmDeleteAward(a)} className="p-2 text-muted-foreground hover:text-destructive transition-colors"><Trash2 size={14} /></button>
                     </div>
                   </div>
@@ -1441,6 +1467,9 @@ const Admin = () => {
                     <div className="flex gap-1 shrink-0">
                       <button onClick={() => { setEditingPhoto({ ...p, image_url: p.image_url || "", image_public_id: p.image_public_id || "", position: p.position || 0, gallery: p.gallery || [] }); setEditingPhotoId(p.id); }}
                         className="p-2 text-muted-foreground hover:text-foreground transition-colors"><Edit2 size={14} /></button>
+                      <button onClick={() => downloadOne("photography", p)} disabled={exportingId !== null} title="Download this photo"
+                        className="p-2 text-muted-foreground hover:text-foreground transition-colors disabled:opacity-50">
+                        {exportingId === p.id ? <RefreshCw size={14} className="animate-spin" /> : <Download size={14} />}</button>
                       <button onClick={() => confirmDeletePhoto(p)} className="p-2 text-muted-foreground hover:text-destructive transition-colors"><Trash2 size={14} /></button>
                     </div>
                   </div>
