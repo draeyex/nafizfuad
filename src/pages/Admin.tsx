@@ -1467,6 +1467,9 @@ const Admin = () => {
                     <div className="flex gap-1 shrink-0">
                       <button onClick={() => { setEditingPhoto({ ...p, image_url: p.image_url || "", image_public_id: p.image_public_id || "", position: p.position || 0, gallery: p.gallery || [] }); setEditingPhotoId(p.id); }}
                         className="p-2 text-muted-foreground hover:text-foreground transition-colors"><Edit2 size={14} /></button>
+                      <button onClick={() => downloadOne("photography", p)} disabled={exportingId !== null} title="Download this photo"
+                        className="p-2 text-muted-foreground hover:text-foreground transition-colors disabled:opacity-50">
+                        {exportingId === p.id ? <RefreshCw size={14} className="animate-spin" /> : <Download size={14} />}</button>
                       <button onClick={() => confirmDeletePhoto(p)} className="p-2 text-muted-foreground hover:text-destructive transition-colors"><Trash2 size={14} /></button>
                     </div>
                   </div>
