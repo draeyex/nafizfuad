@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.4"
   }
   public: {
     Tables: {
@@ -34,6 +34,7 @@ export type Database = {
           underline: boolean
           uppercase: boolean
         }
+        ComputedFields: never
         Insert: {
           content?: string
           created_at?: string
@@ -83,6 +84,7 @@ export type Database = {
           image_url: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           image_alt?: string
@@ -115,6 +117,7 @@ export type Database = {
           title: string
           year: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string
@@ -148,21 +151,22 @@ export type Database = {
           created_at: string
           id: string
           name: string
-          node: Json
+          node: NonNullable<Json>
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
           name: string
-          node?: Json
+          node?: NonNullable<Json>
           updated_at?: string
         }
         Update: {
           created_at?: string
           id?: string
           name?: string
-          node?: Json
+          node?: NonNullable<Json>
           updated_at?: string
         }
         Relationships: []
@@ -173,6 +177,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -194,6 +199,7 @@ export type Database = {
           name: string
           phone: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -220,6 +226,7 @@ export type Database = {
           slug: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -247,6 +254,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           category_id?: string | null
           content?: string
@@ -287,6 +295,7 @@ export type Database = {
           updated_at: string
           visible: boolean
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           href: string
@@ -310,7 +319,7 @@ export type Database = {
       page_section_drafts: {
         Row: {
           created_at: string
-          data: Json
+          data: NonNullable<Json>
           id: string
           live_section_id: string | null
           page_id: string
@@ -319,9 +328,10 @@ export type Database = {
           updated_at: string
           visible: boolean
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           id?: string
           live_section_id?: string | null
           page_id: string
@@ -332,7 +342,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           id?: string
           live_section_id?: string | null
           page_id?: string
@@ -354,7 +364,7 @@ export type Database = {
       page_sections: {
         Row: {
           created_at: string
-          data: Json
+          data: NonNullable<Json>
           id: string
           page_id: string
           position: number
@@ -362,9 +372,10 @@ export type Database = {
           updated_at: string
           visible: boolean
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           id?: string
           page_id: string
           position?: number
@@ -374,7 +385,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           id?: string
           page_id?: string
           position?: number
@@ -398,21 +409,22 @@ export type Database = {
           id: string
           label: string
           page_id: string
-          snapshot: Json
+          snapshot: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
           label?: string
           page_id: string
-          snapshot?: Json
+          snapshot?: NonNullable<Json>
         }
         Update: {
           created_at?: string
           id?: string
           label?: string
           page_id?: string
-          snapshot?: Json
+          snapshot?: NonNullable<Json>
         }
         Relationships: [
           {
@@ -435,6 +447,7 @@ export type Database = {
           session_id: string | null
           user_agent: string | null
         }
+        ComputedFields: never
         Insert: {
           country?: string | null
           created_at?: string
@@ -469,6 +482,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -498,7 +512,7 @@ export type Database = {
           camera: string
           created_at: string
           description: string
-          gallery: Json
+          gallery: NonNullable<Json>
           id: string
           image_public_id: string | null
           image_url: string | null
@@ -508,11 +522,12 @@ export type Database = {
           title: string
           year: string
         }
+        ComputedFields: never
         Insert: {
           camera?: string
           created_at?: string
           description?: string
-          gallery?: Json
+          gallery?: NonNullable<Json>
           id?: string
           image_public_id?: string | null
           image_url?: string | null
@@ -526,7 +541,7 @@ export type Database = {
           camera?: string
           created_at?: string
           description?: string
-          gallery?: Json
+          gallery?: NonNullable<Json>
           id?: string
           image_public_id?: string | null
           image_url?: string | null
@@ -557,6 +572,7 @@ export type Database = {
           title: string
           year: string
         }
+        ComputedFields: never
         Insert: {
           category?: string
           created_at?: string
@@ -599,17 +615,18 @@ export type Database = {
         Row: {
           key: string
           updated_at: string
-          value: Json
+          value: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           key: string
           updated_at?: string
-          value?: Json
+          value?: NonNullable<Json>
         }
         Update: {
           key?: string
           updated_at?: string
-          value?: Json
+          value?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -620,6 +637,7 @@ export type Database = {
           permission: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -640,6 +658,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -665,6 +684,7 @@ export type Database = {
           youtube_id: string
           youtube_url: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
