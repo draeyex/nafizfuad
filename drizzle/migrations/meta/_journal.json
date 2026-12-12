@@ -8,6 +8,13 @@
       "when": 1788240749819,
       "tag": "0000_builder_and_docs",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797105440589,
+      "tag": "0001_restrict_public_site_settings",
+      "breakpoints": true
     }
   ]
 }
